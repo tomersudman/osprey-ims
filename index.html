@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>OSPREY IMS v-SHIP1-CLEANUP-LOCMV</title>
+<title>OSPREY IMS v-SHIP1-CLEANUP-LOCFIX</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -3338,6 +3338,16 @@ function submitItem(id){
     if(document.getElementById("m-floor"))item.floor=gv("m-floor");
     if(document.getElementById("m-expiry"))item.expiry=gv("m-expiry");
     if(document.getElementById("m-notes"))item.notes=gv("m-notes");
+    // Simple form on a single-S/N item: the Location / Box / Expiry fields ARE that unit's place.
+    // Clear any hidden per-S/N copies (left by a move, draw/return or import) so they can't override what was just saved.
+    if(!document.querySelectorAll(".edit-sn-num").length&&document.getElementById("m-sn")){
+      var _one=splitSnText(gv("m-sn"));
+      if(Array.isArray(item.serials)&&item.serials.length===1&&_one.length===1&&String(item.serials[0]).trim()!==_one[0]){
+        var _o=String(item.serials[0]).trim();item.serials=[_one[0]];
+        ["serialShipDate","serialInvoice","serialNotes"].forEach(function(k){if(item[k]&&item[k][_o]!=null){item[k][_one[0]]=item[k][_o];delete item[k][_o];}});
+      }
+      if(itemSerials(item).length<=1)["serialLocations","serialBoxes","serialExpiry"].forEach(function(k){if(item[k])item[k]={};});
+    }
     var nq=parseInt(gv("m-qty")); if(document.getElementById("m-qty")&&!isNaN(nq)&&nq>=0)item.qty=nq;
     // Rebuild serials + per-serial data from the edit table (handles rename & delete)
     var snNumEls=document.querySelectorAll(".edit-sn-num");
@@ -4481,9 +4491,9 @@ function checkDeepLink() {
   setTimeout(function(){ if(banner.parentNode) banner.parentNode.removeChild(banner); }, 5000);
 }
 
-console.log("%c OSPREY IMS v-SHIP1-CLEANUP-LOCMV (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
-console.log("%c\u2705 BUILD SHIP1-CLEANUP-LOCMV LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
-(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-LOCMV";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
+console.log("%c OSPREY IMS v-SHIP1-CLEANUP-LOCFIX (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
+console.log("%c\u2705 BUILD SHIP1-CLEANUP-LOCFIX LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
+(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-LOCFIX";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
 
 </script>
 </body>
