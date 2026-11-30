@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>OSPREY IMS v-SHIP1-CLEANUP-MRG2</title>
+<title>OSPREY IMS v-SHIP1-CLEANUP-LOCMV</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -1204,6 +1204,138 @@ function submitMoveLines(){
   if(!buildShipments()[S.fShipDate])S.fShipDate=d; // the shipment is now empty: follow the lines
   renderPage();
 }
+// ── MOVE LOCATION: move many units / batches to another location at once ─────
+function lmAllLocs(){var m={};(S.items||[]).forEach(function(it){if(it.location)m[it.location]=1;
+  if(it.serialLocations)Object.keys(it.serialLocations).forEach(function(k){var v=it.serialLocations[k];if(v&&String(v).trim())m[String(v).trim()]=1;});
+  itemLots(it).forEach(function(L){if(L.location)m[L.location]=1;});});
+  (typeof EXTRA_LOCATIONS!=="undefined"?EXTRA_LOCATIONS:[]).forEach(function(l){if(l)m[l]=1;});
+  return Object.keys(m).sort();}
+// Where the units of an item really are (each serial / each batch)
+function lmItemPieces(it){var out=[],sers=itemSerials(it);
+  if(sers.length){sers.forEach(function(sn){out.push({k:"sn:"+it.id+"|"+sn,item:it,sn:sn,loc:serialLoc(it,sn)||"",box:serialBox(it,sn)||"",max:1});});return out;}
+  var ls=itemLots(it);
+  if(ls.length){ls.forEach(function(L,i){var q=parseInt(L.qty)||0;if(q>0)out.push({k:"lot:"+it.id+"|"+i,item:it,lot:i,loc:L.location||"",box:L.box||"",exp:L.expiry||"",max:q});});return out;}
+  var q=parseInt(it.qty)||0;if(q>0)out.push({k:"main:"+it.id,item:it,lot:-1,loc:it.location||"",box:it.floor||"",exp:it.expiry||"",max:q});
+  return out;}
+function itemAtLoc(it,loc){if((it.location||"")===loc)return true;return lmItemPieces(it).some(function(p){return p.loc===loc;});}
+// The pieces the user is looking at right now (shipment filter / location filter / search)
+function lmPieces(){var out=[],seen={};
+  function add(p){if(seen[p.k]!=null){var o=out[seen[p.k]];o.max=Math.min(o.cap,o.max+p.max);return;}p.cap=p.cap||p.max;seen[p.k]=out.length;out.push(p);}
+  if(S.fShipDate){var cur=buildShipments()[S.fShipDate];if(!cur)return out;
+    var q=S.search.trim().toLowerCase();
+    cur.lines.forEach(function(e){var it=e.item;
+      if(q&&![it.name,it.pn,it.alt_pn||"",e.sn||""].some(function(v){return String(v).toLowerCase().indexOf(q)>=0;}))return;
+      if(e.sn){if(!hasSerial(it,e.sn))return;var sn=itemSerials(it).filter(function(x){return String(x).trim()===String(e.sn).trim();})[0];
+        add({k:"sn:"+it.id+"|"+sn,item:it,sn:sn,loc:serialLoc(it,sn)||"",box:serialBox(it,sn)||"",max:1});return;}
+      var all=lmItemPieces(it);if(!all.length)return;
+      var gi=e.lot?itemLots(it).indexOf(e.lot):(e.tx?txGuessLot(e.tx,it):-1);
+      var one=itemLots(it).length?(gi>=0?all.filter(function(p){return p.lot===gi;})[0]:null):all[0];
+      if(one){var p=Object.assign({},one);p.cap=one.max;p.max=Math.min(one.max,parseInt(e.qty)||one.max);p.tx=e.tx||null;add(p);}
+      else all.forEach(function(p){p.unsure=1;add(p);});
+    });
+    return out;}
+  filt().forEach(function(it){lmItemPieces(it).forEach(function(p){if(S.fLoc&&p.loc!==S.fLoc)return;add(p);});});
+  return out;}
+function lmScopeText(){
+  if(S.fShipDate){var s=buildShipments()[S.fShipDate];return "shipment "+fd(S.fShipDate)+(s&&shipPLs(s).length?" · "+shipPLs(s).map(plTxt).join(" + "):"");}
+  var p=[];if(S.fLoc)p.push("location "+S.fLoc);if(S.fSub)p.push(S.fSub);if(S.search.trim())p.push('"'+S.search.trim()+'"');
+  return p.length?p.join(" · "):"all items (tip: filter a shelf or a shipment first)";}
+function buildLocMoveModal(){
+  var P=lmPieces();S._lm={pieces:P,sel:{},qty:{}};
+  if(!P.length)return '<div class="mh"><div class="mt">Move location</div><button class="mc" id="modal-close-btn">x</button></div><div class="mb" style="font-size:13px">Nothing in stock in the current view ('+esc(lmScopeText())+'). Filter a shelf or a shipment first.</div><div class="mf"><button class="btn bp" id="modal-close-btn2">OK</button></div>';
+  var fromL={};P.forEach(function(p){fromL[p.loc||""]=(fromL[p.loc||""]||0)+1;});
+  var fo='<option value="*">All locations ('+P.length+')</option>'+Object.keys(fromL).sort().map(function(l){return '<option value="'+esc(l)+'">'+(l?esc(l):'(no location)')+' ('+fromL[l]+')</option>';}).join("");
+  var dl=lmAllLocs().map(function(l){return '<option value="'+esc(l)+'"></option>';}).join("");
+  return '<div class="mh" data-wide="1"><div class="mt">Move location — '+P.length+' line'+(P.length===1?'':'s')+'</div><button class="mc" id="modal-close-btn">x</button></div>'+
+    '<div class="mb">'+
+    '<div style="font-size:12px;color:var(--tx2);margin-bottom:8px">From the current view: <b style="color:var(--tx)">'+esc(lmScopeText())+'</b></div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'+
+    '<select id="lm-from" onchange="lmList()" style="width:220px">'+fo+'</select>'+
+    '<input id="lm-q" type="text" placeholder="Search in list..." oninput="lmList()" style="width:170px">'+
+    '<button class="btn sm" type="button" onclick="lmSelAll(true)">Select all shown</button><button class="btn sm" type="button" onclick="lmSelAll(false)">None</button>'+
+    '<span id="lm-count" style="margin-left:auto;font-size:12px;color:var(--tx2)"></span></div>'+
+    '<div style="border:1px solid var(--bd);border-radius:8px;max-height:46vh;overflow:auto"><table style="width:100%;min-width:0;border-collapse:collapse"><thead><tr style="background:var(--bg3);position:sticky;top:0">'+
+    '<th style="width:30px"></th><th style="text-align:left;font-size:10px;padding:6px">ITEM</th><th style="text-align:left;font-size:10px;padding:6px">S/N</th><th style="text-align:left;font-size:10px;padding:6px">NOW AT</th><th style="text-align:left;font-size:10px;padding:6px;width:110px">QTY TO MOVE</th></tr></thead><tbody id="lm-body"></tbody></table></div>'+
+    '<div class="fg" style="margin-top:12px">'+
+    '<div><label class="fl">Move to location *</label><input id="lm-to" type="text" list="lm-locs" placeholder="choose or type a new location" style="width:100%" oninput="lmCount()"><datalist id="lm-locs">'+dl+'</datalist></div>'+
+    '<div><label class="fl">Box (optional)</label><input id="lm-box" type="text" placeholder="blank = keep each item’s box" style="width:100%"></div>'+
+    '</div>'+
+    '<div style="font-size:11px;color:var(--tx3);margin-top:8px">Only the location (and box, if you type one) changes. Stock quantities, serial numbers, shipments and transactions stay exactly the same. For items without S/N you can move part of the quantity — the rest stays where it is.</div>'+
+    '</div><div class="mf"><button class="btn" id="modal-close-btn2">Cancel</button><button class="btn bp" id="btn-lm-go" type="button" onclick="submitLocMove()">Move</button></div>';
+}
+function lmShown(){var L=S._lm;if(!L)return [];var f=(document.getElementById("lm-from")||{}).value||"*",q=((document.getElementById("lm-q")||{}).value||"").trim().toLowerCase();
+  return L.pieces.filter(function(p){if(f!=="*"&&p.loc!==f)return false;if(q&&![p.item.name,p.item.pn,p.item.alt_pn||"",p.sn||"",p.loc,p.box].some(function(v){return String(v||"").toLowerCase().indexOf(q)>=0;}))return false;return true;});}
+function lmList(){var L=S._lm,b=document.getElementById("lm-body");if(!L||!b)return;var sh=lmShown(),td='padding:5px 6px;font-size:12px;border-top:1px solid var(--bd)';
+  b.innerHTML=sh.length?sh.map(function(p){var i=L.pieces.indexOf(p),on=!!L.sel[p.k],qv=L.qty[p.k]!=null?L.qty[p.k]:p.max;
+    return '<tr'+(on?' style="background:var(--gbg)"':'')+'><td style="'+td+';text-align:center"><input type="checkbox" '+(on?'checked ':'')+'onchange="lmTick('+i+',this.checked)" style="width:16px;height:16px;cursor:pointer"></td>'+
+      '<td style="'+td+'"><div style="font-weight:500">'+esc(p.item.name)+'</div><div style="font-size:11px;color:var(--tx3)">'+esc(p.item.pn)+'</div></td>'+
+      '<td style="'+td+';font-family:monospace">'+(p.sn?esc(p.sn):'<span style="color:var(--tx3)">—</span>')+'</td>'+
+      '<td style="'+td+'">'+(p.loc?'<span class="loctag">'+esc(p.loc)+'</span>':'<span style="color:var(--amber)">no location</span>')+(p.box?' <span style="font-family:monospace;color:var(--tx2)">box '+esc(p.box)+'</span>':'')+(p.unsure?'<div style="font-size:10px;color:var(--amber)">batch of this item (can’t tell which one came in this shipment)</div>':'')+'</td>'+
+      '<td style="'+td+'">'+(p.sn?'1':'<input type="number" min="1" max="'+p.max+'" value="'+qv+'" oninput="lmQty('+i+',this.value)" style="width:64px;height:28px"> <span style="color:var(--tx3);font-size:11px">of '+p.cap+'</span>')+'</td></tr>';}).join("")
+    :'<tr><td colspan="5" class="empty">Nothing matches.</td></tr>';
+  lmCount();}
+function lmTick(i,on){var p=S._lm.pieces[i];if(!p)return;S._lm.sel[p.k]=on;lmList();}
+function lmQty(i,v){var p=S._lm.pieces[i];if(!p)return;S._lm.qty[p.k]=v;if(!S._lm.sel[p.k]){S._lm.sel[p.k]=true;lmList();}else lmCount();}
+function lmSelAll(on){lmShown().forEach(function(p){S._lm.sel[p.k]=on;});lmList();}
+function lmPicked(){var L=S._lm;return L?L.pieces.filter(function(p){return L.sel[p.k];}):[];}
+function lmQ(p){if(p.sn)return 1;var v=S._lm.qty[p.k];var n=v==null||v===""?p.max:parseInt(v);return n;}
+function lmCount(){var el=document.getElementById("lm-count"),pk=lmPicked(),u=0;pk.forEach(function(p){var n=lmQ(p);if(n>0)u+=n;});
+  if(el)el.innerHTML='<b style="color:var(--tx)">'+pk.length+'</b> selected · '+u+' unit'+(u===1?'':'s');
+  var b=document.getElementById("btn-lm-go");if(b){b.textContent=pk.length?"Move "+u+" unit"+(u===1?"":"s"):"Move";}}
+// Apply the move. Returns {lines, units, items}
+function applyLocMove(picks,to,box){
+  to=String(to||"").trim();box=String(box||"").trim();
+  var byItem={},res={lines:0,units:0,items:0};
+  picks.forEach(function(p){(byItem[p.item.id]||(byItem[p.item.id]={it:p.item,ps:[]})).ps.push(p);});
+  Object.keys(byItem).forEach(function(id){var g=byItem[id],it=g.it,did=false;
+    if(S.items.indexOf(it)<0){res.skipped=(res.skipped||0)+g.ps.length;return;} // item was reloaded meanwhile: don't touch a stale copy
+    if(itemSerials(it).length){var sers=itemSerials(it);
+      // pin every serial's current place first, so changing the item's main location moves nothing else
+      sers.forEach(function(sn){var l=serialLoc(it,sn),b=serialBox(it,sn);if(l)setSerialLoc(it,sn,l);if(b)setSerialBox(it,sn,b);});
+      g.ps.forEach(function(p){if(!hasSerial(it,p.sn))return;var nb=box||serialBox(it,p.sn);if(serialLoc(it,p.sn)===to&&serialBox(it,p.sn)===nb)return;
+        setSerialLoc(it,p.sn,to);if(box)setSerialBox(it,p.sn,box);res.lines++;res.units++;did=true;});
+      var l0=serialLoc(it,sers[0]);if(sers.every(function(sn){return serialLoc(it,sn)===l0;}))it.location=l0;
+      var b0=serialBox(it,sers[0]);if(sers.every(function(sn){return serialBox(it,sn)===b0;}))it.floor=b0;
+    } else {
+      var snapFix=[];
+      g.ps.slice().sort(function(a,b){return a.lot-b.lot;}).forEach(function(p){var q=lmQ(p);
+        var ls=itemLots(it),src=p.lot>=0?ls[p.lot]:null;
+        var have=src?(parseInt(src.qty)||0):(parseInt(it.qty)||0);q=Math.min(q,have);if(!(q>0))return;
+        var oL=src?(src.location||""):(it.location||""),oB=src?(src.box||""):(it.floor||""),oE=src?(src.expiry||""):(it.expiry||"");
+        var nB=box||oB;if(oL===to&&oB===nB)return;
+        if(!src){
+          if(q>=have){it.location=to;it.floor=nB;snapFix.push([oL,oB,oE,true]);}
+          else{it.lots=[{qty:have-q,location:oL,box:oB,expiry:oE,note:it.notes||"",shipDate:it.shipDate||"",invoice:it.invoice||""},{qty:q,location:to,box:nB,expiry:oE,note:it.notes||"",shipDate:it.shipDate||"",invoice:it.invoice||""}];it.qty=have;if(p.tx)snapFix.push([oL,oB,oE,false,p.tx]);}
+        } else {
+          if(q>=have){src.location=to;src.box=nB;snapFix.push([oL,oB,oE,true]);}
+          else{src.qty=have-q;it.lots.push(Object.assign({},src,{qty:q,location:to,box:nB}));if(p.tx)snapFix.push([oL,oB,oE,false,p.tx]);}
+        }
+        res.lines++;res.units+=q;did=true;});
+      // keep each receipt's "where it was put" in step, so the shipment view shows the new place
+      snapFix.forEach(function(f){var nb=box||f[1];
+        var txs=f[3]?S.tx.filter(function(t){return t.itemId===it.id&&t.type==="receive";}):[f[4]];
+        txs.forEach(function(t){if(!t)return;var sp=txSnap(t);if(sp.loc==null)return;if(f[3]&&lotKey(sp.loc,sp.box,sp.exp)!==lotKey(f[0],f[1],f[2]))return;
+          t.snap=Object.assign({},sp,{loc:to,box:nb});});});
+      normalizeLots(it);reconcileItem(it);
+    }
+    if(did){res.items++;try{markDirty(it.id);}catch(e){}}
+  });
+  return res;}
+function submitLocMove(){
+  if(!canEdit())return;var pk=lmPicked();
+  if(!pk.length){alert("Tick the lines you want to move first.");return;}
+  var to=((document.getElementById("lm-to")||{}).value||"").trim(),box=((document.getElementById("lm-box")||{}).value||"").trim();
+  if(!to){alert("Choose the location to move to.");var t=document.getElementById("lm-to");if(t)t.focus();return;}
+  for(var i=0;i<pk.length;i++){var p=pk[i];if(p.sn)continue;var n=lmQ(p);if(!(n>=1&&n<=p.max)){alert("Qty to move for \""+p.item.name+"\" must be 1 to "+p.max+".");return;}}
+  var u=pk.reduce(function(s,p){return s+lmQ(p);},0);
+  var known=lmAllLocs().indexOf(to)>=0;
+  if(!confirm("Move "+pk.length+" line"+(pk.length===1?"":"s")+" ("+u+" unit"+(u===1?"":"s")+") to:\n\n"+to+(box?"  ·  box "+box:"")+(known?"":"\n\n(new location — it does not exist yet)")+"\n\nStock quantities do not change."))return;
+  var r=applyLocMove(pk,to,box);
+  save();if(syncStatus()){showSyncBadge("saving");pushToSheets();}
+  closeModal();S._lm=null;
+  S._locMoveMsg=r.units+" unit"+(r.units===1?"":"s")+" ("+r.lines+" line"+(r.lines===1?"":"s")+", "+r.items+" item"+(r.items===1?"":"s")+") moved to "+to+(box?" · box "+box:"")+(r.skipped?" — "+r.skipped+" line(s) skipped because the data refreshed, please try them again":(r.lines<pk.length?" — "+(pk.length-r.lines)+" line(s) were already there":""));
+  renderPage();
+}
 // ── SEVERAL S/Ns TYPED IN ONE FIELD ("85-065, 85-067") ─────────────────────────
 // Split on comma / semicolon / new line; drop a leading "SN" / "S/N" label.
 function splitSnText(s){
@@ -1609,7 +1741,7 @@ function filt() {
     if(S._qtyBadOnly&&!(S._qtyBadSet&&S._qtyBadSet[item.id]))return false;
     if(!S._statFilter){
       if(q&&![item.name,item.pn,item.alt_pn||"",item.subsys||"",item.smr||""].some(function(v){return v.toLowerCase().indexOf(q)>=0;}))return false;
-      if(S.fLoc&&item.location!==S.fLoc)return false;
+      if(S.fLoc&&!itemAtLoc(item,S.fLoc))return false;
       if(S.fSub&&item.subsys!==S.fSub)return false;
       if(S.fType&&item.type!==S.fType)return false;
       if(S.fExp){var es=est(item);if(S.fExp==="expiring"&&!(es==="soon"||es==="gone"))return false;if(S.fExp==="expired"&&es!=="gone")return false;}
@@ -2373,7 +2505,7 @@ function renderInventory(){
   var invOpts='<option value="">All shipments</option>';
   if(S.fShipDate&&!_ships[S.fShipDate])invOpts+='<option value="'+esc(S.fShipDate)+'" selected>'+esc(fd(S.fShipDate))+'  \u00b7  nothing arrived</option>';
   _sd.forEach(function(d){invOpts+='<option value="'+esc(d)+'"'+(S.fShipDate===d?" selected":"")+'>'+esc(shipLabel(_ships[d]))+'</option>';});
-  var locs=uniq("location"),subs=uniq("subsys");
+  var locs=lmAllLocs(),subs=uniq("subsys");
   var locO='<option value="">All locations</option>';
   locs.forEach(function(l){locO+='<option value="'+esc(l)+'"'+(S.fLoc===l?" selected":"")+'>'+esc(l)+'</option>';});
   var subO='<option value="">All sub-sys</option>';
@@ -2467,7 +2599,7 @@ function renderInventory(){
     ((canAdmin()&&samePnGroups().length)?'<button class="btn sm" id="btn-merge" title="Parts that share a P/N \u2014 merge them into one">Same P/N ('+samePnGroups().length+')</button>':'')+
     (shipFilter?'<button class="btn sm" id="btn-clear-ship" style="border-color:var(--amber);color:var(--amber)">Clear shipment</button>':'')+
     ((shipFilter&&canEdit())?'<button class="btn sm" id="btn-edit-shipment" style="border-color:var(--green);color:var(--green)">Edit shipment</button>':'')+
-    '<button class="btn bg sm" id="btn-xcsv">Excel</button>'+
+    (canEdit()?'<button class="btn sm" id="btn-locmove" title="Move many items from the current view (a shelf or a shipment) to another location" style="border-color:var(--blue2);color:var(--blue2)">Move location</button>':'')+'<button class="btn bg sm" id="btn-xcsv">Excel</button>'+
     '<button class="btn sm" id="btn-bulk-labels">Download Labels</button>'+
     ((S._newItems&&S._newItems.length)?'<button class="btn sm" id="btn-show-new" style="border-color:var(--green);color:var(--green)">'+(S._showNewOnly?'\u2713 ':'')+'New ('+S._newItems.length+')</button>'+(S._showNewOnly?'<button class="btn sm" id="btn-clear-new" style="border-color:var(--amber);color:var(--amber)">Clear new</button>':''):'')+
     
@@ -2481,6 +2613,7 @@ function renderInventory(){
         (p.length>1?'<span style="color:var(--amber)">\u26A0 more than one PL on this date \u2014 use Edit shipment to set one</span>':(s.noPl&&p.length?'<span style="color:var(--amber)">\u26A0 '+s.noPl+' line(s) without PL \u2014 Edit shipment fixes it</span>':''))+
         ((SHIP_CLEANUP&&canEdit())?'<span style="margin-left:auto;display:flex;gap:6px;align-items:center"><button class="btn sm" id="btn-ship-selall">Select all</button><button class="btn sm" id="btn-ship-selnone">None</button><button class="btn sm" id="btn-ship-move" style="border-color:var(--amber);color:var(--amber)">Move selected ('+shipSelKeys().length+')</button></span>':'')+'</div>'+
         (S._moveMsg?'<div style="background:var(--gbg);border-bottom:1px solid var(--bd);padding:7px 18px;font-size:12px;color:var(--green)">\u2713 '+esc(S._moveMsg)+'</div>':'');})():'')+
+    (S._locMoveMsg?'<div style="background:var(--gbg);border-bottom:1px solid var(--bd);padding:7px 18px;font-size:12px;color:var(--green);display:flex;align-items:center;gap:10px">\u2713 '+esc(S._locMoveMsg)+'<button class="btn sm" id="btn-lm-ok" style="margin-left:auto">OK</button></div>':'')+
     (S._statFilter?'<div style="background:var(--abg);border-bottom:1px solid var(--bd);padding:8px 18px;font-size:12px;color:var(--amber);display:flex;align-items:center;justify-content:space-between"><span>Filtered: '+{low:"Low &amp; critical stock",zero:"Out of stock",exp:"Expiring / expired"}[S._statFilter]+' ('+items.length+' items)</span><button class="btn sm" id="btn-clearstatf" style="border-color:var(--amber);color:var(--amber)">Clear filter</button></div>':'')+
     '<div class="mcards-wrap">'+cards+'</div>'+
     '<div class="tw tw-table"><table><thead><tr>'+
@@ -3973,6 +4106,8 @@ document.addEventListener("click", function(ev){
   if(t.id==="btn-first-ship"){if(!canAdmin())return;closeModal();S.modal={type:"firstship"};showModal(buildFirstShipModal());return;}
   if(t.id==="btn-first-go"){if(!canAdmin())return;var _fp=firstShipPlan();var _fn=applyFirstShipment(_fp);save();if(syncStatus()){showSyncBadge("saving");pushToSheets();}closeModal();renderAll();
     S.modal={type:"shiplist"};showModal(buildShipmentsModal().replace('<div class="mb">','<div class="mb"><div style="background:var(--gbg);border:1px solid var(--green);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:var(--green)">\u2713 FIRST SHIPMENT created: '+_fn+' receipt lines for '+_fp.length+' parts.</div>'));return;}
+  if(t.id==="btn-locmove"){if(!canEdit())return;S._locMoveMsg="";S.modal={type:"locmove"};showModal(buildLocMoveModal());lmList();return;}
+  if(t.id==="btn-lm-ok"){S._locMoveMsg="";renderPage();return;}
   if(t.id==="btn-merge"){if(!canAdmin())return;S.modal={type:"merge"};showModal(buildMergeModal());return;}
   if(t.id==="btn-mcheck"){if(!canAdmin())return;S.modal={type:"mcheck"};showModal(buildMasterCheckModal());return;}
   if(t.id==="btn-mc-all"){S._mcAll=!S._mcAll;showModal(buildMasterCheckModal());return;}
@@ -4346,9 +4481,9 @@ function checkDeepLink() {
   setTimeout(function(){ if(banner.parentNode) banner.parentNode.removeChild(banner); }, 5000);
 }
 
-console.log("%c OSPREY IMS v-SHIP1-CLEANUP-MRG2 (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
-console.log("%c\u2705 BUILD SHIP1-CLEANUP-MRG2 LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
-(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-MRG2";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
+console.log("%c OSPREY IMS v-SHIP1-CLEANUP-LOCMV (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
+console.log("%c\u2705 BUILD SHIP1-CLEANUP-LOCMV LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
+(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-LOCMV";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
 
 </script>
 </body>
