@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>OSPREY IMS v-SHIP1-CLEANUP-LOCFIX</title>
+<title>OSPREY IMS v-SHIP1-CLEANUP-LOCFIX2</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -1205,9 +1205,7 @@ function submitMoveLines(){
   renderPage();
 }
 // ── MOVE LOCATION: move many units / batches to another location at once ─────
-function lmAllLocs(){var m={};(S.items||[]).forEach(function(it){if(it.location)m[it.location]=1;
-  if(it.serialLocations)Object.keys(it.serialLocations).forEach(function(k){var v=it.serialLocations[k];if(v&&String(v).trim())m[String(v).trim()]=1;});
-  itemLots(it).forEach(function(L){if(L.location)m[L.location]=1;});});
+function lmAllLocs(){var m={};(S.items||[]).forEach(function(it){var ps=lmItemPieces(it);if(ps.length)ps.forEach(function(p){if(p.loc)m[p.loc]=1;});else if(it.location)m[it.location]=1;});
   (typeof EXTRA_LOCATIONS!=="undefined"?EXTRA_LOCATIONS:[]).forEach(function(l){if(l)m[l]=1;});
   return Object.keys(m).sort();}
 // Where the units of an item really are (each serial / each batch)
@@ -1217,7 +1215,8 @@ function lmItemPieces(it){var out=[],sers=itemSerials(it);
   if(ls.length){ls.forEach(function(L,i){var q=parseInt(L.qty)||0;if(q>0)out.push({k:"lot:"+it.id+"|"+i,item:it,lot:i,loc:L.location||"",box:L.box||"",exp:L.expiry||"",max:q});});return out;}
   var q=parseInt(it.qty)||0;if(q>0)out.push({k:"main:"+it.id,item:it,lot:-1,loc:it.location||"",box:it.floor||"",exp:it.expiry||"",max:q});
   return out;}
-function itemAtLoc(it,loc){if((it.location||"")===loc)return true;return lmItemPieces(it).some(function(p){return p.loc===loc;});}
+// An item is "on a shelf" only if a unit in stock is really there (its old main location is ignored when its S/Ns / batches say otherwise)
+function itemAtLoc(it,loc){var ps=lmItemPieces(it);if(!ps.length)return (it.location||"")===loc;return ps.some(function(p){return p.loc===loc;});}
 // The pieces the user is looking at right now (shipment filter / location filter / search)
 function lmPieces(){var out=[],seen={};
   function add(p){if(seen[p.k]!=null){var o=out[seen[p.k]];o.max=Math.min(o.cap,o.max+p.max);return;}p.cap=p.cap||p.max;seen[p.k]=out.length;out.push(p);}
@@ -4491,9 +4490,9 @@ function checkDeepLink() {
   setTimeout(function(){ if(banner.parentNode) banner.parentNode.removeChild(banner); }, 5000);
 }
 
-console.log("%c OSPREY IMS v-SHIP1-CLEANUP-LOCFIX (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
-console.log("%c\u2705 BUILD SHIP1-CLEANUP-LOCFIX LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
-(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-LOCFIX";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
+console.log("%c OSPREY IMS v-SHIP1-CLEANUP-LOCFIX2 (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
+console.log("%c\u2705 BUILD SHIP1-CLEANUP-LOCFIX2 LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
+(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-LOCFIX2";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
 
 </script>
 </body>
