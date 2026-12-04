@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>OSPREY IMS v-SHIP1-CLEANUP-LOCFIX2</title>
+<title>OSPREY IMS v-SHIP1-CLEANUP-SRCH</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -357,7 +357,7 @@ var DEFAULT_USERS = [
 
 var S = {
   items:[], tx:[], users:[], rma:[], tab:"inventory",
-  search:"", fLoc:"", fSub:"", fType:"", fExp:"",
+  search:"", fLoc:"", fBox:"", fSub:"", fType:"", fExp:"",
   sCol:"", sDir:1, modal:null,
   currentUser: null, _statFilter: null, _searchFocused: false, _fullName: "", _bulkTableRows: 40, _logType: "", _logPerson: "", _rptType: "all", _rptFaulty: true, _rmaHistory: false, _pendingShipId: null, _pendingRecvId: null, _fullName: "", _bulkTableRows: 40, _logType: "", _logPerson: ""
 };
@@ -1204,6 +1204,26 @@ function submitMoveLines(){
   if(!buildShipments()[S.fShipDate])S.fShipDate=d; // the shipment is now empty: follow the lines
   renderPage();
 }
+// ── SEARCH: "SU" = anywhere in a word · "SU " (space after) = SU as a whole word ──
+function srchQ(){return String(S.search||"").trim().replace(/\s+/g," ").toLowerCase();}
+function srchWhole(){return /\s$/.test(String(S.search||""))&&!!srchQ();}
+function srchRe(flags){var q=srchQ().replace(/[-[\]{}()*+?.,\\^$|#\/]/g,"\\$&").replace(/ /g,"\\s+");
+  return srchWhole()?new RegExp("(^|[^a-z0-9])("+q+")(?=$|[^a-z0-9])",flags||"i"):new RegExp("()("+q+")",flags||"i");}
+// returns a test(value) function, or null when the search box is empty
+function srchMatcher(){if(!srchQ())return null;var re=srchRe("i");return function(v){return v!=null&&v!==""&&re.test(String(v));};}
+// boxes the item's units are really in (S/N / batch boxes; the item's own box only when it has nothing in stock)
+function itemBoxes(it){var m={},ps=lmItemPieces(it);if(ps.length)ps.forEach(function(p){if(p.box)m[String(p.box).trim()]=1;});else if(it.floor)m[String(it.floor).trim()]=1;return Object.keys(m);}
+function itemSearchFields(it){return [it.name,it.pn,it.alt_pn||"",it.subsys||"",it.smr||""].concat(itemBoxes(it));}
+// is a unit of this item at this location and/or box (either may be "")
+function itemAtPlace(it,loc,box){var ps=lmItemPieces(it);
+  if(!ps.length)return (!loc||(it.location||"")===loc)&&(!box||String(it.floor||"").trim()===box);
+  return ps.some(function(p){return (!loc||p.loc===loc)&&(!box||String(p.box||"").trim()===box);});}
+function pieceAtPlace(p){return (!S.fLoc||p.loc===S.fLoc)&&(!S.fBox||String(p.box||"").trim()===S.fBox);}
+// box choices for the Box filter (only the boxes on the chosen location, if one is chosen)
+function allBoxes(){var m={};(S.items||[]).forEach(function(it){var ps=lmItemPieces(it);
+  if(ps.length)ps.forEach(function(p){if(p.box&&(!S.fLoc||p.loc===S.fLoc)){var b=String(p.box).trim();m[b]=(m[b]||0)+1;}});
+  else if(it.floor&&(!S.fLoc||(it.location||"")===S.fLoc)){var b=String(it.floor).trim();m[b]=(m[b]||0)+1;}});
+  return m;}
 // ── MOVE LOCATION: move many units / batches to another location at once ─────
 function lmAllLocs(){var m={};(S.items||[]).forEach(function(it){var ps=lmItemPieces(it);if(ps.length)ps.forEach(function(p){if(p.loc)m[p.loc]=1;});else if(it.location)m[it.location]=1;});
   (typeof EXTRA_LOCATIONS!=="undefined"?EXTRA_LOCATIONS:[]).forEach(function(l){if(l)m[l]=1;});
@@ -1221,9 +1241,9 @@ function itemAtLoc(it,loc){var ps=lmItemPieces(it);if(!ps.length)return (it.loca
 function lmPieces(){var out=[],seen={};
   function add(p){if(seen[p.k]!=null){var o=out[seen[p.k]];o.max=Math.min(o.cap,o.max+p.max);return;}p.cap=p.cap||p.max;seen[p.k]=out.length;out.push(p);}
   if(S.fShipDate){var cur=buildShipments()[S.fShipDate];if(!cur)return out;
-    var q=S.search.trim().toLowerCase();
+    var _sm=srchMatcher(),_out=out;
     cur.lines.forEach(function(e){var it=e.item;
-      if(q&&![it.name,it.pn,it.alt_pn||"",e.sn||""].some(function(v){return String(v).toLowerCase().indexOf(q)>=0;}))return;
+      if(_sm&&![it.name,it.pn,it.alt_pn||"",e.sn||""].concat(e.sn&&hasSerial(it,e.sn)?[serialBox(it,e.sn)||""]:itemBoxes(it)).some(_sm))return;
       if(e.sn){if(!hasSerial(it,e.sn))return;var sn=itemSerials(it).filter(function(x){return String(x).trim()===String(e.sn).trim();})[0];
         add({k:"sn:"+it.id+"|"+sn,item:it,sn:sn,loc:serialLoc(it,sn)||"",box:serialBox(it,sn)||"",max:1});return;}
       var all=lmItemPieces(it);if(!all.length)return;
@@ -1232,12 +1252,12 @@ function lmPieces(){var out=[],seen={};
       if(one){var p=Object.assign({},one);p.cap=one.max;p.max=Math.min(one.max,parseInt(e.qty)||one.max);p.tx=e.tx||null;add(p);}
       else all.forEach(function(p){p.unsure=1;add(p);});
     });
-    return out;}
-  filt().forEach(function(it){lmItemPieces(it).forEach(function(p){if(S.fLoc&&p.loc!==S.fLoc)return;add(p);});});
+    return out.filter(pieceAtPlace);}
+  filt().forEach(function(it){lmItemPieces(it).forEach(function(p){if(!pieceAtPlace(p))return;add(p);});});
   return out;}
 function lmScopeText(){
   if(S.fShipDate){var s=buildShipments()[S.fShipDate];return "shipment "+fd(S.fShipDate)+(s&&shipPLs(s).length?" · "+shipPLs(s).map(plTxt).join(" + "):"");}
-  var p=[];if(S.fLoc)p.push("location "+S.fLoc);if(S.fSub)p.push(S.fSub);if(S.search.trim())p.push('"'+S.search.trim()+'"');
+  var p=[];if(S.fLoc)p.push("location "+S.fLoc);if(S.fBox)p.push("box "+S.fBox);if(S.fSub)p.push(S.fSub);if(S.search.trim())p.push('"'+S.search.trim()+'"');
   return p.length?p.join(" · "):"all items (tip: filter a shelf or a shipment first)";}
 function buildLocMoveModal(){
   var P=lmPieces();S._lm={pieces:P,sel:{},qty:{}};
@@ -1721,8 +1741,8 @@ function ecell(item) {
 
 function hl(txt) {
   if (!S.search.trim()) return esc(txt);
-  var q=S.search.trim().replace(/[-[\]{}()*+?.,\\^$|#]/g,"\\$&");
-  return esc(String(txt)).replace(new RegExp("("+q+")","gi"),"<mark>$1</mark>");
+  var re=srchRe("gi");
+  return esc(String(txt)).replace(re,function(m,a,b){return a+"<mark>"+b+"</mark>";});
 }
 
 function byCol(col){ if(S.sCol===col)S.sDir*=-1;else{S.sCol=col;S.sDir=1;} renderPage(); }
@@ -1731,7 +1751,7 @@ function thc(col) { return S.sCol===col?(S.sDir===1?"asc":"desc"):""; }
 function computeQtyBad(){var ix=txIndex(),m={},n=0;S.items.forEach(function(it){var r=stockCheck(it,ix);if(r&&r.bad){m[it.id]=r;n++;}});S._qtyBadSet=m;S._qtyBadN=n;return m;}
 function filt() {
   computeQtyBad();
-  var q=S.search.trim().toLowerCase();
+  var _sm=srchMatcher();
   var items=S.items.filter(function(item){
     if(S._statFilter==="low"&&["low","crit"].indexOf(sst(item))<0)return false;
     if(S._statFilter==="zero"&&sst(item)!=="zero")return false;
@@ -1739,8 +1759,8 @@ function filt() {
     if(S._showNewOnly&&(!S._newItems||S._newItems.indexOf(item.id)<0))return false;
     if(S._qtyBadOnly&&!(S._qtyBadSet&&S._qtyBadSet[item.id]))return false;
     if(!S._statFilter){
-      if(q&&![item.name,item.pn,item.alt_pn||"",item.subsys||"",item.smr||""].some(function(v){return v.toLowerCase().indexOf(q)>=0;}))return false;
-      if(S.fLoc&&!itemAtLoc(item,S.fLoc))return false;
+      if(_sm&&!itemSearchFields(item).some(_sm))return false;
+      if((S.fLoc||S.fBox)&&!itemAtPlace(item,S.fLoc,S.fBox))return false;
       if(S.fSub&&item.subsys!==S.fSub)return false;
       if(S.fType&&item.type!==S.fType)return false;
       if(S.fExp){var es=est(item);if(S.fExp==="expiring"&&!(es==="soon"||es==="gone"))return false;if(S.fExp==="expired"&&es!=="gone")return false;}
@@ -2507,6 +2527,9 @@ function renderInventory(){
   var locs=lmAllLocs(),subs=uniq("subsys");
   var locO='<option value="">All locations</option>';
   locs.forEach(function(l){locO+='<option value="'+esc(l)+'"'+(S.fLoc===l?" selected":"")+'>'+esc(l)+'</option>';});
+  var _bx=allBoxes(),_bk=Object.keys(_bx).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true});});
+  if(S.fBox&&!_bx[S.fBox])_bk.unshift(S.fBox);
+  var boxO='<option value="">All boxes</option>'+_bk.map(function(b){return '<option value="'+esc(b)+'"'+(S.fBox===b?" selected":"")+'>Box '+esc(b)+(_bx[b]?' ('+_bx[b]+')':' (empty)')+'</option>';}).join("");
   var subO='<option value="">All sub-sys</option>';
   subs.forEach(function(s){subO+='<option value="'+esc(s)+'"'+(S.fSub===s?" selected":"")+'>'+esc(s)+'</option>';});
   var rows="";
@@ -2547,8 +2570,10 @@ function renderInventory(){
   if(shipFilter){
     var _cur=_ships[S.fShipDate];
     var entries=_cur?_cur.lines.slice():[];
-    var _q=S.search.trim().toLowerCase();
-    if(_q)entries=entries.filter(function(l){return [l.item.name,l.item.pn,l.item.alt_pn||"",l.sn||""].some(function(v){return String(v).toLowerCase().indexOf(_q)>=0;});});
+    var _sm=srchMatcher();
+    var _lineBox=function(l){return l.sn&&hasSerial(l.item,l.sn)?[serialBox(l.item,l.sn)||""]:itemBoxes(l.item);};
+    if(_sm)entries=entries.filter(function(l){return [l.item.name,l.item.pn,l.item.alt_pn||"",l.sn||""].concat(_lineBox(l)).some(_sm);});
+    if(S.fLoc||S.fBox)entries=entries.filter(function(l){if(l.sn&&hasSerial(l.item,l.sn))return (!S.fLoc||serialLoc(l.item,l.sn)===S.fLoc)&&(!S.fBox||String(serialBox(l.item,l.sn)||"").trim()===S.fBox);return itemAtPlace(l.item,S.fLoc,S.fBox);});
     entries.sort(function(a,b){var x=(a.item.name||"").toLowerCase(),y=(b.item.name||"").toLowerCase();return x<y?-1:x>y?1:String(a.sn||"")<String(b.sn||"")?-1:1;});
     shipCount=entries.length;
     rows="";cards="";
@@ -2586,9 +2611,10 @@ function renderInventory(){
   return'<div class="card"><div class="ch">'+
     '<div class="ctitle">Inventory <span style="color:var(--tx3);font-weight:400;margin-left:4px">'+(shipFilter?shipCount+' matched':items.length+' / '+S.items.length)+'</span></div>'+
     '<div class="bar">'+
-    '<input id="srch" type="text" placeholder="Search..." value="'+esc(S.search)+'" style="width:190px">'+
+    '<input id="srch" type="text" placeholder="Search... (P/N, name, box)" title="SU = finds SU anywhere (SUPPORT, CONSUMABLE)\nSU + space = only the word SU\nAlso finds box numbers" value="'+esc(S.search)+'" style="width:190px">'+
     '<button class="btn" id="btn-clear">Clear</button>'+
     '<select id="fLoc" style="width:105px">'+locO+'</select>'+
+    '<select id="fBox" style="width:105px"'+(S.fBox?' class="bg"':'')+' title="Filter by box">'+boxO+'</select>'+
     '<select id="fSub" style="width:105px">'+subO+'</select>'+
     '<select id="fExp" style="width:105px"><option value="">All expiry</option><option value="expiring"'+(S.fExp==="expiring"?" selected":"")+'>Expiring</option><option value="expired"'+(S.fExp==="expired"?" selected":"")+'>Expired</option></select>'+
     '<input id="fShipDate" type="date" value="'+esc(S.fShipDate||"")+'" title="Filter by shipment date" style="width:140px"'+(S.fShipDate?' class="bg"':'')+'>'+
@@ -4085,9 +4111,9 @@ document.addEventListener("click", function(ev){
     var sta=si.getAttribute("data-stat");
     S.tab="inventory";
     ["inventory","log","reports","audit","map","users"].forEach(function(tb){var el=document.getElementById("ntab-"+tb);if(el)el.classList.toggle("on",tb==="inventory");});
-    if(sta==="filter-low"){S.fLoc="";S.fSub="";S.fType="";S.fExp="";S.search="";S._statFilter="low";}
-    else if(sta==="filter-zero"){S.fLoc="";S.fSub="";S.fType="";S.fExp="";S.search="";S._statFilter="zero";}
-    else if(sta==="filter-exp"){S.fLoc="";S.fSub="";S.fType="";S.fExp="";S.search="";S._statFilter="exp";}
+    if(sta==="filter-low"){S.fLoc="";S.fBox="";S.fSub="";S.fType="";S.fExp="";S.search="";S._statFilter="low";}
+    else if(sta==="filter-zero"){S.fLoc="";S.fBox="";S.fSub="";S.fType="";S.fExp="";S.search="";S._statFilter="zero";}
+    else if(sta==="filter-exp"){S.fLoc="";S.fBox="";S.fSub="";S.fType="";S.fExp="";S.search="";S._statFilter="exp";}
     renderPage();
     return;
   }
@@ -4102,7 +4128,7 @@ document.addEventListener("click", function(ev){
   if(t.id==="btn-logout"){ if(confirm("Log out?")) doLogout(); return; }
 
   // --- static button IDs in inventory toolbar ---
-  if(t.id==="btn-clear"){S.search="";S.fLoc="";S.fSub="";S.fType="";S.fExp="";S.fShipDate="";S.fInvoice="";S.fNoInvoice=false;S._statFilter=null;renderPage();return;}
+  if(t.id==="btn-clear"){S.search="";S.fLoc="";S.fBox="";S.fSub="";S.fType="";S.fExp="";S.fShipDate="";S.fInvoice="";S.fNoInvoice=false;S._statFilter=null;renderPage();return;}
   if(t.id==="btn-clear-ship"){S.fShipDate="";S.fInvoice="";S.fNoInvoice=false;renderPage();return;}
   if(t.id==="btn-edit-shipment"){if(!canEdit())return;S.modal={type:"editship"};showModal(buildEditShipmentModal(S.fShipDate));return;}
   if(t.id==="btn-ship-selall"){S._shipSel={};var _cs=buildShipments()[S.fShipDate];if(_cs)_cs.lines.forEach(function(l){S._shipSel[shipLineKey(l)]=true;});S._moveMsg="";renderPage();return;}
@@ -4345,7 +4371,8 @@ return;}
 
 document.addEventListener("change",function(ev){
   var id=ev.target.id;
-  if(id==="fLoc"){S.fLoc=ev.target.value;renderPage();}
+  if(id==="fLoc"){S.fLoc=ev.target.value;if(S.fBox&&S.fLoc&&!allBoxes()[S.fBox])S.fBox="";renderPage();}
+  else if(id==="fBox"){S.fBox=ev.target.value;renderPage();}
   else if(id==="fSub"){S.fSub=ev.target.value;renderPage();}
   else if(id==="fType"){S.fType=ev.target.value;renderPage();}
   else if(id==="fExp"){S.fExp=ev.target.value;renderPage();}
@@ -4490,9 +4517,9 @@ function checkDeepLink() {
   setTimeout(function(){ if(banner.parentNode) banner.parentNode.removeChild(banner); }, 5000);
 }
 
-console.log("%c OSPREY IMS v-SHIP1-CLEANUP-LOCFIX2 (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
-console.log("%c\u2705 BUILD SHIP1-CLEANUP-LOCFIX2 LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
-(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-LOCFIX2";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
+console.log("%c OSPREY IMS v-SHIP1-CLEANUP-SRCH (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
+console.log("%c\u2705 BUILD SHIP1-CLEANUP-SRCH LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
+(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-SRCH";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
 
 </script>
 </body>
