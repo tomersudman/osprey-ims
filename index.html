@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>OSPREY IMS v-SHIP1-CLEANUP-SRCH</title>
+<title>OSPREY IMS v-SHIP1-CLEANUP-SHELFCHK</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -267,6 +267,54 @@ mark{background:rgba(31,111,235,.25);color:var(--blue2);border-radius:2px}
   .tw-log table th:nth-child(1),.tw-log table td:nth-child(1){width:64px;font-size:11px}
   .tw-log table th,.tw-log table td{padding:6px 8px;font-size:11px}
 }
+/* ── Shelf check ── */
+.ck-card{padding:14px 16px;margin-bottom:12px}
+.ck-h{font-size:16px;font-weight:700;color:var(--tx);margin-bottom:4px}.ck-h.r{color:var(--red)}.ck-h.a{color:var(--amber)}
+.ck-sub{font-size:12px;color:var(--tx2);line-height:1.55;margin-bottom:8px}
+.ck-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ck-row input{height:42px;font-size:15px}
+.ck-big{height:42px;padding:0 18px;font-size:14px}
+.ck-prog{height:6px;background:var(--bg3);border-radius:4px;overflow:hidden;margin:10px 0}.ck-prog div{height:100%;background:var(--green)}
+.ck-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ck-tiles div{background:var(--bg3);border:1px solid var(--bd);border-radius:10px;padding:8px 6px;text-align:center}
+.ck-tiles b{display:block;font-size:20px;color:var(--tx)}.ck-tiles span{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px}
+.ck-tiles .g b{color:var(--green)}.ck-tiles .r b{color:var(--red)}.ck-tiles .a b{color:var(--amber)}
+.ck-group{font-size:11px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;margin:14px 2px 6px}
+.ck-shelf{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:8px;color:var(--tx);font-family:inherit;cursor:pointer;min-height:58px}
+.ck-shelf.done{border-left:4px solid var(--green)}
+.ck-sn{flex:1;min-width:0;font-size:15px;font-weight:600}.ck-sn small{display:block;font-size:11px;font-weight:400;color:var(--tx3);margin-top:2px}
+.ck-arr{font-size:22px;color:var(--tx3)}
+.ck-chip{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--bg3);color:var(--tx2);white-space:nowrap}
+.ck-chip.g{background:var(--gbg);color:var(--green)}.ck-chip.r{background:var(--rbg);color:var(--red)}.ck-chip.a{background:var(--abg);color:var(--amber)}.ck-chip.b{background:var(--bbg,var(--bg3));color:var(--blue2)}
+.ck-past{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:6px}.ck-past small{display:block;color:var(--tx3);font-size:11px}
+.ck-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;position:sticky;top:60px;z-index:5;background:var(--bg);padding:8px 0}
+.ck-tt{flex:1;min-width:0}.ck-tt b{display:block;font-size:17px;color:var(--tx)}.ck-tt small{font-size:12px;color:var(--tx2)}
+.ck-info{font-size:12px;color:var(--tx2);background:var(--bg3);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.ck-warn{font-size:12px;color:var(--amber);background:var(--abg);border:1px solid var(--amber);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.ck-ok{font-size:13px;color:var(--green);background:var(--gbg);border-radius:8px;padding:9px 12px;margin-bottom:10px}
+.ck-box{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:8px}
+.ck-box.ok{border-color:var(--green);background:var(--gbg)}.ck-box.miss{border-color:var(--red);background:var(--rbg)}
+.ck-btop{display:flex;align-items:center;gap:8px}
+.ck-bno{flex:1;min-width:0;text-align:left;background:none;border:none;color:var(--tx);font-family:inherit;cursor:pointer;padding:2px}
+.ck-bno span{display:block;font-size:19px;font-weight:700;font-family:monospace}.ck-bno small{font-size:11px;color:var(--tx3)}
+.ck-v,.ck-x{width:54px;height:48px;border-radius:12px;font-size:24px;font-weight:700;cursor:pointer;background:var(--bg3);border:2px solid var(--bd);color:var(--tx3);font-family:inherit}
+.ck-v.on{background:var(--green);border-color:var(--green);color:#fff}.ck-x.on{background:var(--red);border-color:var(--red);color:#fff}
+.ck-items{font-size:12px;color:var(--tx2);margin:6px 2px;line-height:1.6}
+.ck-note{width:100%;margin-top:8px;height:38px;font-size:14px}
+.ck-sec{font-size:13px;font-weight:600;color:var(--tx);margin:16px 2px 6px}
+.ck-ex{display:flex;align-items:center;gap:8px;background:var(--abg);border:1px solid var(--amber);border-radius:10px;padding:8px 10px;margin-bottom:6px}.ck-ex small{display:block;font-size:11px;color:var(--tx2)}
+.ck-nob{font-size:12px;color:var(--tx2);margin:8px 2px}.ck-nob summary{cursor:pointer}.ck-nob div{margin-top:6px;line-height:1.6}
+.ck-bar{position:fixed;left:0;right:0;bottom:0;z-index:190;display:flex;gap:10px;padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--bd);box-shadow:0 -2px 12px rgba(0,0,0,.3)}
+.ck-bar .btn{flex:1;height:48px;font-size:15px}.ck-bar .bp{flex:2}
+@media(min-width:769px){.ck-bar{left:auto;right:24px;bottom:16px;width:420px;border-radius:14px;border:1px solid var(--bd)}}
+.ck-tw{overflow-x:auto}.ck-t{width:100%;min-width:0;border-collapse:collapse;font-size:12px}
+.ck-t th{text-align:left;font-size:10px;color:var(--tx3);text-transform:uppercase;padding:6px;border-bottom:1px solid var(--bd)}
+.ck-t td{padding:7px 6px;border-bottom:1px solid var(--bd);vertical-align:top;color:var(--tx)}.ck-t small{color:var(--tx2)}
+.ck-none{font-size:13px;color:var(--tx3);padding:6px 2px}
+@media(max-width:768px){.ck-tiles b{font-size:17px}.ck-top{top:52px}}
+.ck-rl{border-top:1px solid var(--bd);padding:10px 0}
+.ck-rlt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ck-rb{font-size:15px;font-family:monospace;color:var(--tx)}.ck-rs{font-size:12px;color:var(--tx2)}
+.ck-rn{font-size:13px;color:var(--tx);margin-top:4px}.ck-ri{font-size:11px;color:var(--tx3);margin-top:3px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -283,6 +331,7 @@ mark{background:rgba(31,111,235,.25);color:var(--blue2);border-radius:2px}
   <nav class="sb-nav">
     <div class="sb-group">Inventory</div>
     <button class="sb-item on" data-tab="inventory"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" fill="currentColor"/></svg><span>Inventory</span></button>
+    <button class="sb-item" data-tab="check"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Shelf Check</span></button>
     <div class="sb-group">Logistics</div>
     <button class="sb-item" data-tab="bulk"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M19 7h-3V5.5a2.5 2.5 0 0 0-5 0V7H8a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zm-6-1.5a.5.5 0 0 1 1 0V7h-1zM12 16l-4-4h2.5v-3h3v3H16z" fill="currentColor"/></svg><span>Shipment Import</span></button>
     <button class="sb-item" data-tab="log"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h12v2H3z" fill="currentColor"/></svg><span>Transaction Log</span></button>
@@ -320,6 +369,7 @@ mark{background:rgba(31,111,235,.25);color:var(--blue2);border-radius:2px}
 
 <nav class="btab" id="btab">
   <button class="btab-btn on" data-tab="inventory"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z" fill="currentColor"/></svg><span>Inventory</span></button>
+  <button class="btab-btn" data-tab="check"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Check</span></button>
   <button class="btab-btn" data-tab="bulk"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M19 7h-3V5.5a2.5 2.5 0 0 0-5 0V7H8a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zm-6-1.5a.5.5 0 0 1 1 0V7h-1zM12 16l-4-4h2.5v-3h3v3H16z" fill="currentColor"/></svg><span>Import</span></button>
   <button class="btab-btn" data-tab="log"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h12v2H3z" fill="currentColor"/></svg><span>Log</span></button>
   <button class="btab-btn" data-tab="reports"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 21V8h3v13zm5.5 0V3h3v18zM16 21v-9h3v9z" fill="currentColor"/></svg><span>Reports</span></button>
@@ -412,15 +462,16 @@ function mergeSyncedItems(incoming){
 var _uidLast=0;
 function uid(){var t=Date.now();if(t<=_uidLast)t=_uidLast+1;_uidLast=t;var a="abcdefghijkmnpqrstuvwxyz",s="";for(var i=0;i<3;i++)s+=a.charAt(Math.floor(Math.random()*a.length));return String(t)+s;}
 var OUTBOX_KEY="osprey_outbox_v1";
-S._outbox=[]; S._ver={}; S._base=null; S._seq=0; S._inflight=false; S._retryMs=0; S._retryTimer=null; S._syncProblem=""; S._needRefresh=false;
+S.checks=S.checks||[]; S._outbox=[]; S._ver={}; S._base=null; S._seq=0; S._inflight=false; S._retryMs=0; S._retryTimer=null; S._syncProblem=""; S._needRefresh=false;
 function _syncClean(o){var c={};for(var k in o){if(!Object.prototype.hasOwnProperty.call(o,k))continue;if(k.charAt(0)==="_"||k==="updatedAt"||k==="updatedBy"||k==="lastOp")continue;c[k]=o[k];}return c;}
 function _syncStr(o){return JSON.stringify(_syncClean(o));}
 function rebuildBase(){
-  var B={items:{},tx:{},rma:{},users:JSON.stringify(S.users||[])};
+  var B={items:{},tx:{},rma:{},checks:{},users:JSON.stringify(S.users||[])};
   var put=function(map,o){var k=String(o.id);if(!(k in map))map[k]=_syncStr(o);};
   (S.items||[]).forEach(function(i){put(B.items,i);});
   (S.tx||[]).forEach(function(t){put(B.tx,t);});
   (S.rma||[]).forEach(function(r){put(B.rma,r);});
+  (S.checks||[]).forEach(function(c){put(B.checks,c);});
   S._base=B;
 }
 function persistOutbox(){try{localStorage.setItem(OUTBOX_KEY,JSON.stringify({ops:S._outbox,ver:S._ver}));}catch(e){}}
@@ -435,14 +486,16 @@ function captureChanges(){
   if(!S._base||!syncStatus())return;
   if(!S._syncedOnce){try{S._syncedOnce=localStorage.getItem("osprey_synced_once")==="1";}catch(e){}}
   if(!S._syncedOnce)return; // never send anything before this device has loaded the real sheet once
-  var B=S._base,op={opId:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),items:[],itemDel:[],tx:[],txDel:[],rma:[],rmaDel:[],users:null,names:[]};
+  var B=S._base,op={opId:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),items:[],itemDel:[],tx:[],txDel:[],rma:[],rmaDel:[],chk:[],chkDel:[],users:null,names:[]};
+  if(!B.checks)B.checks={};
   var delNames={};op.itemDel=[];
   Object.keys(B.items).forEach(function(id){try{delNames[id]=JSON.parse(B.items[id]).name;}catch(e){}});
   _diffList(S.items,B.items,op.items,op.itemDel);
   _diffList(S.tx,B.tx,op.tx,op.txDel);
   _diffList(S.rma,B.rma,op.rma,op.rmaDel);
+  _diffList(S.checks||[],B.checks,op.chk,op.chkDel);
   var us=JSON.stringify(S.users||[]);if(us!==B.users){op.users=JSON.parse(us);B.users=us;}
-  if(!op.items.length&&!op.itemDel.length&&!op.tx.length&&!op.txDel.length&&!op.rma.length&&!op.rmaDel.length&&!op.users)return;
+  if(!op.items.length&&!op.itemDel.length&&!op.tx.length&&!op.txDel.length&&!op.rma.length&&!op.rmaDel.length&&!op.chk.length&&!op.chkDel.length&&!op.users)return;
   // Safety net: a bug or a bad restore must never wipe the sheet
   var bigDel=(op.itemDel.length>10&&op.itemDel.length>(Object.keys(B.items).length+op.itemDel.length)*0.05)||(op.txDel.length>25);
   if(bigDel&&!confirm("Safety check: this change would DELETE "+op.itemDel.length+" part(s) and "+op.txDel.length+" transaction(s) from the Google Sheet.\n\nOK = yes, delete them\nCancel = don't send it (the screen reloads from the sheet)")){
@@ -452,7 +505,7 @@ function captureChanges(){
   S._outbox.push(op);S._seq++;persistOutbox();showSyncBadge();
   setTimeout(flushOutbox,0);
 }
-function saveLocalOnly(){try{localStorage.setItem(KEY,JSON.stringify({items:S.items,tx:S.tx,users:S.users,rma:S.rma,newItems:S._newItems||[]}));}catch(e){}}
+function saveLocalOnly(){try{localStorage.setItem(KEY,JSON.stringify({items:S.items,tx:S.tx,users:S.users,rma:S.rma,checks:S.checks||[],newItems:S._newItems||[]}));}catch(e){}}
 function flushOutbox(){
   if(S._inflight||!S._outbox.length||!syncStatus())return;
   if(S._retryTimer){clearTimeout(S._retryTimer);S._retryTimer=null;}
@@ -460,7 +513,7 @@ function flushOutbox(){
   var expect={};
   op.items.forEach(function(it){expect[it.id]=S._ver[it.id]||0;});
   op.itemDel.forEach(function(id){expect[id]=S._ver[id]||0;});
-  var body={action:"commit",opId:op.opId,user:S._fullName||(S.currentUser?S.currentUser.name:""),items:op.items,itemDel:op.itemDel,expect:expect,tx:op.tx,txDel:op.txDel,rma:op.rma,rmaDel:op.rmaDel,users:op.users};
+  var body={action:"commit",opId:op.opId,user:S._fullName||(S.currentUser?S.currentUser.name:""),items:op.items,itemDel:op.itemDel,expect:expect,tx:op.tx,txDel:op.txDel,rma:op.rma,rmaDel:op.rmaDel,checks:op.chk||[],checksDel:op.chkDel||[],users:op.users};
   fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)})
     .then(function(r){return r.json();})
     .then(function(d){
@@ -520,6 +573,9 @@ function applyOpLocally(op){
   if(op.txDel.length){var e={};op.txDel.forEach(function(id){e[String(id)]=1;});S.tx=S.tx.filter(function(x){return !e[String(x.id)];});}
   op.rma.forEach(function(r){var c=JSON.parse(JSON.stringify(r));var i=S.rma.findIndex(function(x){return String(x.id)===String(c.id);});if(i>=0)S.rma[i]=c;else S.rma.push(c);});
   if(op.rmaDel.length){var f={};op.rmaDel.forEach(function(id){f[String(id)]=1;});S.rma=S.rma.filter(function(x){return !f[String(x.id)];});}
+  if(!Array.isArray(S.checks))S.checks=[];
+  (op.chk||[]).forEach(function(r){var c=JSON.parse(JSON.stringify(r));var i=S.checks.findIndex(function(x){return String(x.id)===String(c.id);});if(i>=0)S.checks[i]=c;else S.checks.push(c);});
+  if(op.chkDel&&op.chkDel.length){var g={};op.chkDel.forEach(function(id){g[String(id)]=1;});S.checks=S.checks.filter(function(x){return !g[String(x.id)];});}
   if(op.users)S.users=JSON.parse(JSON.stringify(op.users));
 }
 // Replace local data with the sheet's, keeping any changes that are still waiting to be sent
@@ -528,6 +584,8 @@ function acceptServer(d){
   var pend={};S._outbox.forEach(function(o){o.items.forEach(function(i){pend[String(i.id)]=1;});o.itemDel.forEach(function(id){pend[String(id)]=1;});});
   S.items=d.items||[];S.tx=normalizeSheetTx(d.tx||[]);
   if(Array.isArray(d.rma))S.rma=d.rma;
+  // shelf checks: an Apps Script without them sends none -> keep this device's copy and say so on the check page
+  if(Array.isArray(d.checks)){S.checks=ckNorm(d.checks);S._ckServer=true;}else{S._ckServer=false;if(!Array.isArray(S.checks))S.checks=[];}
   if(d.users&&d.users.length)S.users=d.users;
   if(!Array.isArray(S.rma))S.rma=[];
   S.items.forEach(reconcileItem);
@@ -547,17 +605,17 @@ function acceptServer(d){
 function _modalOpen(){var md=document.getElementById("md");return !!(md&&md.children.length);}
 function refreshFromServer(force,cb){
   if(!syncStatus())return;
-  if(!force&&(S._outbox.length||S._inflight||S._bulkPending||(typeof _bulkMatches!=="undefined"&&_bulkMatches.length)||_modalOpen()))return;
+  if(!force&&(S._outbox.length||S._inflight||S._bulkPending||(typeof _bulkMatches!=="undefined"&&_bulkMatches.length)||_modalOpen()||(S.tab==="check"&&S._ck&&S._ck.view==="shelf")))return;
   var seq0=S._seq;
   if(force)showSyncBadge("loading");
   fetch(SCRIPT_URL+"?action=getAll",{method:"GET",cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
     if(!(d&&d.items&&d.items.length)){
       // Sheet answered but has no parts at all (brand-new sheet): upload what this device has
       if(d&&d.ok&&Array.isArray(d.items)&&force&&!S._outbox.length){S._syncedOnce=true;try{localStorage.setItem("osprey_synced_once","1");}catch(e){}
-        S._base={items:{},tx:{},rma:{},users:"[]"};S._ver={};save();}
+        S._base={items:{},tx:{},rma:{},checks:{},users:"[]"};S._ver={};save();}
       showSyncBadge();if(cb)cb(false);return;}
     // a change happened while we were downloading: this copy may be older than the screen — throw it away
-    if(!force&&(S._seq!==seq0||S._outbox.length||S._inflight||_modalOpen()||(typeof _bulkMatches!=="undefined"&&_bulkMatches.length)))return;
+    if(!force&&(S._seq!==seq0||S._outbox.length||S._inflight||_modalOpen()||(typeof _bulkMatches!=="undefined"&&_bulkMatches.length)||(S.tab==="check"&&S._ck&&S._ck.view==="shelf")))return;
     acceptServer(d);
     if(S._syncProblem!=="script")S._syncProblem="";
     showSyncBadge();
@@ -613,6 +671,7 @@ function load() {
       migrateLegacyReturns();
       S.users = d.users || cp(DEFAULT_USERS);
       S.rma   = d.rma   || [];
+      S.checks = ckNorm(d.checks || []);
       S._newItems = d.newItems || [];
     } else {
       S.items = cp(SEED);
@@ -625,7 +684,7 @@ function load() {
 }
 function save() {
   try{(S.items||[]).forEach(reconcileItem);}catch(e){}
-  try { localStorage.setItem(KEY, JSON.stringify({items:S.items,tx:S.tx,users:S.users,rma:S.rma,newItems:S._newItems||[]})); } catch(e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({items:S.items,tx:S.tx,users:S.users,rma:S.rma,checks:S.checks||[],newItems:S._newItems||[]})); } catch(e) {}
   try{captureChanges();}catch(e){console.error("captureChanges",e);}
 }
 
@@ -1204,6 +1263,204 @@ function submitMoveLines(){
   if(!buildShipments()[S.fShipDate])S.fShipDate=d; // the shipment is now empty: follow the lines
   renderPage();
 }
+// ── SHELF CHECK: walk the store shelf by shelf, tick the boxes that are there ──────────────────
+// Records (synced to the "checks" sheet): one per check round  {id,session:id,shelf:"",data:{name,status,started,startedBy,closedAt,closedBy}}
+//                                         one per shelf checked {id:session~shelf,session,shelf,data:{shelf,boxes:{box:{s:"ok"|"miss"|"",n,it}},extra:[{b,n}],note}}
+var CK_DRAFT_KEY="osprey_ck_draft_v1";
+function ckNorm(list){(list||[]).forEach(function(c){c.id=String(c.id);c.session=String(c.session||"");c.at=Number(c.at)||0;
+  if(typeof c.data==="string"){try{c.data=c.data.trim()?JSON.parse(c.data):{};}catch(e){c.data={};}}if(!c.data||typeof c.data!=="object")c.data={};
+  c.shelf=c.data.shelf!=null?String(c.data.shelf):String(c.shelf||"");});return list||[];}
+function ckRec(id){return (S.checks||[]).filter(function(c){return c.id===id;})[0]||null;}
+function ckSessions(){return (S.checks||[]).filter(function(c){return !c.shelf&&c.data&&c.data.name;}).sort(function(a,b){return (b.data.started||b.at)-(a.data.started||a.at);});}
+function ckOpenSession(){return ckSessions().filter(function(c){return c.data.status!=="closed";})[0]||null;}
+function ckShelfRecs(sid){return (S.checks||[]).filter(function(c){return c.session===sid&&c.shelf;});}
+function ckUser(){return S._fullName||(S.currentUser?S.currentUser.name:"");}
+function ckWhen(ms){if(!ms)return "";var d=new Date(Number(ms));return fd(d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2))+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+function ckSort(a,b){return String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:"base"});}
+// What the app says is where: shelf -> box -> units
+function ckExpected(){var m={};
+  (S.items||[]).forEach(function(it){lmItemPieces(it).forEach(function(p){var l=p.loc||"",b=String(p.box||"").trim();if(!l)return;
+    var sh=m[l]||(m[l]={boxes:{},nobox:[]});
+    var u={name:it.name,pn:it.pn,sn:p.sn||"",q:p.max};
+    if(b)(sh.boxes[b]||(sh.boxes[b]=[])).push(u);else sh.nobox.push(u);});});
+  return m;}
+function ckBoxWhere(box){var w={};box=String(box||"").trim();if(!box)return [];
+  (S.items||[]).forEach(function(it){lmItemPieces(it).forEach(function(p){if(String(p.box||"").trim()===box)w[p.loc||"(no location)"]=1;});});
+  return Object.keys(w).sort(ckSort);}
+function ckItemsTxt(units){if(!units||!units.length)return "";var by={};
+  units.forEach(function(u){var k=u.name+(u.pn?" ("+u.pn+")":"");(by[k]||(by[k]={q:0,sn:[]})).q+=u.q;if(u.sn)by[k].sn.push(u.sn);});
+  var t=Object.keys(by).map(function(k){return k+" \u00d7"+by[k].q;}).join("; ");return t.length>300?t.slice(0,297)+"\u2026":t;}
+function ckShelfGroup(l){var i=l.indexOf(" - ");return i>0?l.slice(0,i):l;}
+// drafts: unsaved work on this device, survives reloads
+function ckDrafts(){try{return JSON.parse(localStorage.getItem(CK_DRAFT_KEY)||"{}")||{};}catch(e){return {};}}
+function ckDraftPut(key,d){var a=ckDrafts();if(d)a[key]=d;else delete a[key];try{localStorage.setItem(CK_DRAFT_KEY,JSON.stringify(a));}catch(e){}}
+// the shelf as it is being worked on: draft > saved record > fresh list from the app; boxes that appeared since are added
+function ckLoadShelf(sid,shelf){var key=sid+"~"+shelf,dr=ckDrafts()[key],rec=ckRec(key);
+  var d=dr?JSON.parse(JSON.stringify(dr)):(rec?JSON.parse(JSON.stringify(rec.data)):{shelf:shelf,boxes:{},extra:[],note:""});
+  d.shelf=shelf;d.boxes=d.boxes||{};d.extra=d.extra||[];
+  var ex=(ckExpected()[shelf]||{boxes:{}}).boxes;
+  Object.keys(ex).forEach(function(b){if(!d.boxes[b])d.boxes[b]={s:"",n:""};d.boxes[b].it=ckItemsTxt(ex[b]);});
+  return {d:d,draft:!!dr,rec:rec};}
+function ckShelfStats(d){var r={n:0,ok:0,miss:0,un:0,extra:(d.extra||[]).length,rem:0};
+  Object.keys(d.boxes||{}).forEach(function(b){var x=d.boxes[b];r.n++;if(x.s==="ok")r.ok++;else if(x.s==="miss")r.miss++;else r.un++;if(x.n)r.rem++;});
+  (d.extra||[]).forEach(function(e){if(e.n)r.rem++;});if(d.note)r.rem++;return r;}
+function ckSessionStats(sid){var t={shelves:0,ok:0,miss:0,un:0,extra:0,rem:0};ckShelfRecs(sid).forEach(function(c){var s=ckShelfStats(c.data);t.shelves++;t.ok+=s.ok;t.miss+=s.miss;t.un+=s.un;t.extra+=s.extra;t.rem+=s.rem;});return t;}
+function ckSaveRec(rec){var i=(S.checks||[]).findIndex(function(c){return c.id===rec.id;});if(i>=0)S.checks[i]=rec;else S.checks.push(rec);save();if(syncStatus()){showSyncBadge("saving");flushOutbox();}}
+
+// ── pages ──
+function renderCheck(){if(!S._ck)S._ck={view:"home"};var v=S._ck.view;
+  if(v==="shelf"&&S._ck.sid&&S._ck.shelf)return ckShelfPage();
+  if(v==="report"&&ckRec(S._ck.sid))return ckReportPage(S._ck.sid);
+  S._ck.view="home";return ckHomePage();}
+function ckBanner(){return S._ckServer===false&&syncStatus()?'<div class="ck-warn">\u26A0 The Google Apps Script is not updated yet, so checks are kept on <b>this device only</b>. Update the script (new version) to share them between phone and PC.</div>':'';}
+function ckHomePage(){var cur=ckOpenSession(),h=ckBanner();
+  if(S._ckMsg)h+='<div class="ck-ok">\u2713 '+esc(S._ckMsg)+'</div>';
+  if(!cur){
+    h+='<div class="card ck-card"><div class="ck-h">Start an inventory check</div><div class="ck-sub">Go shelf by shelf. For every box the app lists on the shelf, tap \u2713 if it is there or \u2717 if not, add a remark if needed, then save the shelf. At the end you get a report of missing and misplaced boxes.</div>'+
+      (canEdit()?'<div class="ck-row"><input id="ck-name" type="text" value="Inventory check '+esc(fd(tod()))+'" style="flex:1;min-width:0"><button class="btn bp ck-big" data-ck="start">Start</button></div>':'<div class="ck-sub">Only users who can edit can run a check.</div>')+'</div>';
+  } else {
+    var st=ckSessionStats(cur.id),ex=ckExpected(),q=(S._ck.q||"").trim().toLowerCase(),drafts=ckDrafts();
+    var shelves={};Object.keys(ex).forEach(function(l){if(Object.keys(ex[l].boxes).length)shelves[l]=1;});ckShelfRecs(cur.id).forEach(function(c){shelves[c.shelf]=1;});
+    var list=Object.keys(shelves).sort(ckSort),done=list.filter(function(l){return ckRec(cur.id+"~"+l);}).length;
+    h+='<div class="card ck-card"><div class="ck-h">'+esc(cur.data.name)+'</div>'+
+      '<div class="ck-sub">Started '+esc(ckWhen(cur.data.started||cur.at))+(cur.data.startedBy?' by '+esc(cur.data.startedBy):'')+'</div>'+
+      '<div class="ck-prog"><div style="width:'+(list.length?Math.round(done*100/list.length):0)+'%"></div></div>'+
+      '<div class="ck-tiles"><div><b>'+done+'/'+list.length+'</b><span>shelves</span></div><div class="g"><b>'+st.ok+'</b><span>boxes \u2713</span></div><div class="r"><b>'+st.miss+'</b><span>missing</span></div><div class="a"><b>'+st.extra+'</b><span>wrong shelf</span></div></div>'+
+      '<div class="ck-row"><button class="btn ck-big" data-ck="report" data-sid="'+esc(cur.id)+'">Report</button>'+(canEdit()?'<button class="btn ck-big" data-ck="finish" data-sid="'+esc(cur.id)+'">Finish check</button>':'')+'</div></div>';
+    h+='<div class="ck-row" style="margin:12px 0 6px"><input id="ck-q" type="search" placeholder="Find shelf\u2026" value="'+esc(S._ck.q||"")+'" style="flex:1;min-width:0"></div>';
+    var groups={};list.filter(function(l){return !q||l.toLowerCase().indexOf(q)>=0;}).forEach(function(l){(groups[ckShelfGroup(l)]||(groups[ckShelfGroup(l)]=[])).push(l);});
+    Object.keys(groups).sort(ckSort).forEach(function(g){
+      h+='<div class="ck-group">'+esc(g)+'</div>';
+      groups[g].forEach(function(l){var key=cur.id+"~"+l,rec=ckRec(key),dr=drafts[key],nb=ex[l]?Object.keys(ex[l].boxes).length:0,chip;
+        if(dr)chip='<span class="ck-chip b">draft \u2013 not saved</span>';
+        else if(rec){var s=ckShelfStats(rec.data);chip=(s.miss||s.extra)?'<span class="ck-chip r">'+(s.miss?s.miss+' missing':'')+(s.miss&&s.extra?' \u00b7 ':'')+(s.extra?s.extra+' extra':'')+'</span>':(s.un?'<span class="ck-chip a">'+s.un+' not marked</span>':'<span class="ck-chip g">\u2713 all there</span>');}
+        else chip='<span class="ck-chip">not checked</span>';
+        h+='<button class="ck-shelf'+(rec&&!dr?' done':'')+'" data-ck="shelf" data-shelf="'+esc(l)+'"><span class="ck-sn">'+esc(l)+'<small>'+nb+' box'+(nb===1?'':'es')+(rec?' \u00b7 '+esc(rec.by||"")+' '+esc(ckWhen(rec.at)):'')+'</small></span>'+chip+'<span class="ck-arr">\u203a</span></button>';});
+    });
+    if(!list.length)h+='<div class="empty">No shelves with boxes found in the inventory.</div>';
+  }
+  var past=ckSessions().filter(function(c){return c.data.status==="closed";});
+  if(past.length){h+='<div class="ck-group" style="margin-top:18px">Previous checks</div>';
+    past.forEach(function(c){var st=ckSessionStats(c.id);h+='<div class="ck-past"><div style="flex:1;min-width:0"><b>'+esc(c.data.name)+'</b><small>'+esc(ckWhen(c.data.started||c.at))+' \u2192 '+esc(ckWhen(c.data.closedAt))+' \u00b7 '+st.shelves+' shelves \u00b7 '+st.miss+' missing \u00b7 '+st.extra+' extra</small></div><button class="btn sm" data-ck="report" data-sid="'+esc(c.id)+'">Report</button>'+(canAdmin()?'<button class="btn sm" data-ck="del" data-sid="'+esc(c.id)+'" style="color:var(--red)">Delete</button>':'')+'</div>';});}
+  return h;}
+function ckBoxHtml(b,x,open){var cls=x.s==="ok"?" ok":x.s==="miss"?" miss":"";
+  return '<div class="ck-box'+cls+'" id="ckb-'+esc(b)+'">'+
+    '<div class="ck-btop"><button class="ck-bno" data-ck="exp" data-box="'+esc(b)+'"><span>Box '+esc(b)+'</span><small>'+(x.it?esc(x.it.split("; ").length+' item'+(x.it.split("; ").length===1?'':'s'))+' '+(open?'\u25b4':'\u25be'):'not in the app any more')+'</small></button>'+
+    '<button class="ck-v'+(x.s==="ok"?' on':'')+'" data-ck="ok" data-box="'+esc(b)+'" aria-label="Box is there">\u2713</button>'+
+    '<button class="ck-x'+(x.s==="miss"?' on':'')+'" data-ck="miss" data-box="'+esc(b)+'" aria-label="Box is not there">\u2717</button></div>'+
+    (open&&x.it?'<div class="ck-items">'+x.it.split("; ").map(esc).join("<br>")+'</div>':'')+
+    '<input class="ck-note" data-cknote="'+esc(b)+'" type="text" placeholder="'+(x.s==="miss"?'Remark \u2013 where is it?':'Remark (optional)')+'" value="'+esc(x.n||"")+'"></div>';}
+function ckShelfPage(){var sid=S._ck.sid,shelf=S._ck.shelf,L=S._ck.cur;
+  if(!L||L.key!==sid+"~"+shelf){var o=ckLoadShelf(sid,shelf);L=S._ck.cur={key:sid+"~"+shelf,d:o.d,open:{},wasDraft:o.draft,rec:o.rec};}
+  var d=L.d,s=ckShelfStats(d),bx=Object.keys(d.boxes).sort(ckSort),nob=((ckExpected()[shelf]||{}).nobox)||[];
+  var h=ckBanner()+'<div class="ck-top"><button class="btn sm" data-ck="back">\u2039 Shelves</button><div class="ck-tt"><b>'+esc(shelf)+'</b><small id="ck-cnt">'+(s.ok+s.miss)+' / '+s.n+' boxes checked'+(s.miss?' \u00b7 '+s.miss+' missing':'')+'</small></div></div>';
+  if(L.wasDraft)h+='<div class="ck-info">Unsaved work from before was restored. Press <b>Save shelf</b> when done.</div>';
+  else if(L.rec)h+='<div class="ck-info">This shelf was already checked by '+esc(L.rec.by||"")+' '+esc(ckWhen(L.rec.at))+'. You can change it and save again.</div>';
+  h+='<div id="ck-boxes">'+(bx.length?bx.map(function(b){return ckBoxHtml(b,d.boxes[b],L.open[b]);}).join(""):'<div class="empty">The app lists no boxes on this shelf.</div>')+'</div>';
+  if(nob.length)h+='<details class="ck-nob"><summary>'+nob.length+' unit'+(nob.length===1?'':'s')+' on this shelf without a box number</summary><div>'+ckItemsTxt(nob).split("; ").map(esc).join("<br>")+'</div></details>';
+  h+='<div class="ck-sec">Box found here that is <b>not</b> on the list</div><div id="ck-extra">'+ckExtraHtml(d)+'</div>'+
+    '<div class="ck-row"><input id="ck-xb" type="text" inputmode="text" placeholder="Box no." style="width:110px"><input id="ck-xn" type="text" placeholder="Remark (optional)" style="flex:1;min-width:0"><button class="btn" data-ck="addx">Add</button></div>'+
+    '<div class="ck-sec">Shelf remark</div><textarea id="ck-shnote" rows="2" placeholder="Anything else about this shelf" style="width:100%">'+esc(d.note||"")+'</textarea>'+
+    '<div style="height:90px"></div>'+
+    '<div class="ck-bar"><button class="btn" data-ck="allok">Rest = \u2713</button><button class="btn bp" data-ck="saveshelf">Save shelf</button></div>';
+  return h;}
+function ckExtraHtml(d){return (d.extra||[]).map(function(e,i){var w=ckBoxWhere(e.b);
+  return '<div class="ck-ex"><div style="flex:1;min-width:0"><b>Box '+esc(e.b)+'</b><small>'+(w.length?'App says: '+esc(w.join(", ")):'Box is not in the app')+'</small>'+(e.n?'<small>'+esc(e.n)+'</small>':'')+'</div><button class="btn sm" data-ck="rmx" data-i="'+i+'">\u2715</button></div>';}).join("");}
+function ckRefreshShelfBits(){var L=S._ck&&S._ck.cur;if(!L)return;var s=ckShelfStats(L.d),el=document.getElementById("ck-cnt");
+  if(el)el.textContent=(s.ok+s.miss)+' / '+s.n+' boxes checked'+(s.miss?' \u00b7 '+s.miss+' missing':'');
+  ckDraftPut(L.key,L.d);}
+function ckRedrawBox(b){var L=S._ck.cur,el=document.getElementById("ckb-"+b);if(!el||!L)return;el.outerHTML=ckBoxHtml(b,L.d.boxes[b],L.open[b]);}
+
+// ── report ──
+function ckReport(sid){var sess=ckRec(sid),recs=ckShelfRecs(sid).sort(function(a,b){return ckSort(a.shelf,b.shelf);}),R={miss:[],extra:[],un:[],rem:[],notChecked:[]};
+  var foundAt={};recs.forEach(function(c){(c.data.extra||[]).forEach(function(e){(foundAt[String(e.b).trim()]||(foundAt[String(e.b).trim()]=[])).push(c.shelf);});});
+  recs.forEach(function(c){var d=c.data;
+    Object.keys(d.boxes||{}).sort(ckSort).forEach(function(b){var x=d.boxes[b],now=ckBoxWhere(b);
+      var row={shelf:c.shelf,box:b,it:x.it||"",n:x.n||"",by:c.by,at:c.at,now:now};
+      if(x.s==="miss"){row.found=(foundAt[b]||[]).filter(function(s){return s!==c.shelf;});row.fixed=now.indexOf(c.shelf)<0&&now.length>0;R.miss.push(row);}
+      else if(!x.s)R.un.push(row);
+      if(x.n&&x.s!=="miss")R.rem.push({shelf:c.shelf,box:b,st:x.s==="ok"?"\u2713 there":"not marked",n:x.n,by:c.by,at:c.at});});
+    (d.extra||[]).forEach(function(e){var b=String(e.b).trim(),now=ckBoxWhere(b);R.extra.push({shelf:c.shelf,box:b,n:e.n||"",now:now,fixed:now.length===1&&now[0]===c.shelf,by:c.by,at:c.at});});
+    if(d.note)R.rem.push({shelf:c.shelf,box:"",st:"shelf",n:d.note,by:c.by,at:c.at});});
+  if(sess&&sess.data.status!=="closed"){var ex=ckExpected();Object.keys(ex).sort(ckSort).forEach(function(l){if(Object.keys(ex[l].boxes).length&&!ckRec(sid+"~"+l))R.notChecked.push(l);});}
+  return R;}
+function ckReportPage(sid){var sess=ckRec(sid),R=ckReport(sid),st=ckSessionStats(sid);
+  var line=function(top,chip,body,btns){return '<div class="ck-rl"><div class="ck-rlt">'+top+'<span style="margin-left:auto">'+(chip||'')+'</span></div>'+(body||'')+(btns?'<div class="ck-row" style="margin-top:6px">'+btns+'</div>':'')+'</div>';};
+  var h='<div class="ck-top"><button class="btn sm" data-ck="home">\u2039 Back</button><div class="ck-tt"><b>'+esc(sess.data.name)+'</b><small>'+esc(ckWhen(sess.data.started||sess.at))+(sess.data.status==="closed"?' \u2192 '+esc(ckWhen(sess.data.closedAt))+' (finished)':' \u00b7 still open')+'</small></div><button class="btn sm" data-ck="xls" data-sid="'+esc(sid)+'">Excel</button></div>';
+  h+='<div class="ck-tiles" style="margin-bottom:14px"><div><b>'+st.shelves+'</b><span>shelves</span></div><div class="g"><b>'+st.ok+'</b><span>boxes \u2713</span></div><div class="r"><b>'+st.miss+'</b><span>missing</span></div><div class="a"><b>'+st.extra+'</b><span>wrong shelf</span></div></div>';
+  h+='<div class="card ck-card"><div class="ck-h r">\u2717 Missing boxes ('+R.miss.length+')</div><div class="ck-sub">The app lists them on the shelf, but they were not found there.</div>'+
+    (R.miss.length?R.miss.map(function(r){
+      var chip=r.fixed?'<span class="ck-chip g">moved in app \u2192 '+esc(r.now.join(", "))+'</span>':(r.found.length?'<span class="ck-chip a">found on '+esc(r.found.join(", "))+'</span>':'<span class="ck-chip r">not found</span>');
+      return line('<b class="ck-rb">Box '+esc(r.box)+'</b><span class="ck-rs">'+esc(r.shelf)+'</span>',chip,
+        (r.n?'<div class="ck-rn">\u201c'+esc(r.n)+'\u201d</div>':'')+(r.it?'<div class="ck-ri">'+esc(r.it)+'</div>':''),
+        '<button class="btn sm" data-ck="find" data-box="'+esc(r.box)+'">Show in inventory</button>'+(r.found.length&&!r.fixed?'<button class="btn sm bp" data-ck="mv" data-box="'+esc(r.box)+'" data-to="'+esc(r.found[0])+'">Move to '+esc(r.found[0])+'</button>':''));}).join(""):'<div class="ck-none">None \ud83d\udc4d</div>')+'</div>';
+  h+='<div class="card ck-card"><div class="ck-h a">\u21c4 Boxes found on the wrong shelf ('+R.extra.length+')</div><div class="ck-sub">Found on a shelf where the app doesn\u2019t list them. <b>Move in app</b> opens Move location with everything filled in \u2013 you only confirm.</div>'+
+    (R.extra.length?R.extra.map(function(r){
+      return line('<b class="ck-rb">Box '+esc(r.box)+'</b><span class="ck-rs">found on '+esc(r.shelf)+'</span>',r.fixed?'<span class="ck-chip g">\u2713 fixed</span>':(r.now.length?'':'<span class="ck-chip r">not in app</span>'),
+        '<div class="ck-ri">App says: '+(r.now.length?esc(r.now.join(", ")):'\u2014')+'</div>'+(r.n?'<div class="ck-rn">\u201c'+esc(r.n)+'\u201d</div>':''),
+        (!r.fixed&&r.now.length?'<button class="btn sm bp" data-ck="mv" data-box="'+esc(r.box)+'" data-to="'+esc(r.shelf)+'">Move in app to '+esc(r.shelf)+'</button>':''));}).join(""):'<div class="ck-none">None \ud83d\udc4d</div>')+'</div>';
+  h+='<div class="card ck-card"><div class="ck-h">\ud83d\udcdd Remarks ('+R.rem.length+')</div>'+(R.rem.length?R.rem.map(function(r){
+      return line((r.box?'<b class="ck-rb">Box '+esc(r.box)+'</b>':'<b class="ck-rb">Shelf</b>')+'<span class="ck-rs">'+esc(r.shelf)+'</span>','<span class="ck-chip">'+esc(r.st)+'</span>','<div class="ck-rn">\u201c'+esc(r.n)+'\u201d</div><div class="ck-ri">'+esc(r.by||"")+' '+esc(ckWhen(r.at))+'</div>','');}).join(""):'<div class="ck-none">No remarks</div>')+'</div>';
+  if(R.un.length)h+='<div class="card ck-card"><div class="ck-h">Not marked ('+R.un.length+')</div><div class="ck-sub">Boxes on saved shelves that got neither \u2713 nor \u2717.</div><div class="ck-sub">'+R.un.map(function(r){return esc(r.shelf)+' \u00b7 box '+esc(r.box);}).join("<br>")+'</div></div>';
+  if(R.notChecked.length)h+='<div class="card ck-card"><div class="ck-h">Shelves not checked yet ('+R.notChecked.length+')</div><div class="ck-sub">'+R.notChecked.map(esc).join(" \u00b7 ")+'</div></div>';
+  return h;}
+function ckExportReport(sid){var sess=ckRec(sid),R=ckReport(sid);
+  var hd=["Type","Shelf","Box","Status","Where the app says now","Inside (per app at check time)","Remark","Checked by","Checked at"],rows=[];
+  R.miss.forEach(function(r){rows.push(["Missing",r.shelf,r.box,r.fixed?"moved in app":(r.found.length?"found on "+r.found.join(", "):"not found"),r.now.join(", "),r.it,r.n,r.by,ckWhen(r.at)]);});
+  R.extra.forEach(function(r){rows.push(["Wrong shelf",r.shelf,r.box,r.fixed?"fixed":"found here",r.now.join(", ")||"not in app","",r.n,r.by,ckWhen(r.at)]);});
+  R.rem.forEach(function(r){rows.push(["Remark",r.shelf,r.box,r.st,"","",r.n,r.by,ckWhen(r.at)]);});
+  R.un.forEach(function(r){rows.push(["Not marked",r.shelf,r.box,"","",r.it,"",r.by,ckWhen(r.at)]);});
+  R.notChecked.forEach(function(l){rows.push(["Shelf not checked",l,"","","","","","",""]);});
+  var fname=("Osprey_"+sess.data.name).replace(/[^A-Za-z0-9_\- ]+/g,"").replace(/\s+/g,"_");
+  if(typeof XLSX==="undefined"){var csv="\uFEFF"+[hd].concat(rows).map(function(r){return r.map(function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=fname+".csv";document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);},100);return;}
+  var ws=XLSX.utils.aoa_to_sheet([hd].concat(rows));ws["!cols"]=[{wch:16},{wch:20},{wch:10},{wch:22},{wch:24},{wch:50},{wch:40},{wch:16},{wch:18}];
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Shelf check");XLSX.writeFile(wb,fname+".xlsx");}
+
+// ── actions ──
+function ckGoMove(box,to){S.search="";S.fLoc="";S.fBox=box;S.fShipDate="";S.fInvoice="";S.fNoInvoice=false;S._statFilter=null;setTab("inventory");
+  if(!to||!canEdit())return;S._locMoveMsg="";S.modal={type:"locmove"};showModal(buildLocMoveModal());if(S._lm&&S._lm.pieces.length){lmSelAll(true);var t=document.getElementById("lm-to");if(t){t.value=to;lmCount();}}}
+document.addEventListener("click",function(ev){var el=ev.target.closest("[data-ck]");if(!el||S.tab!=="check")return;var a=el.getAttribute("data-ck"),L=S._ck&&S._ck.cur;
+  if(a==="start"){if(!canEdit())return;var nm=((document.getElementById("ck-name")||{}).value||"").trim()||("Inventory check "+fd(tod()));
+    if(ckOpenSession()){alert("A check is already open.");renderPage();return;}
+    var id="ck"+uid();ckSaveRec({id:id,session:id,shelf:"",by:ckUser(),at:Date.now(),data:{name:nm,status:"open",started:Date.now(),startedBy:ckUser()}});S._ckMsg="";renderPage();return;}
+  if(a==="shelf"){if(!ckOpenSession()){renderPage();return;}S._ck={view:"shelf",sid:ckOpenSession().id,shelf:el.getAttribute("data-shelf"),q:S._ck.q};S._ckMsg="";window.scrollTo(0,0);renderPage();return;}
+  if(a==="back"||a==="home"){if(a==="back"&&L){var dr=ckDrafts()[L.key];if(dr&&!confirm("This shelf is not saved yet.\n\nOK = leave it (your marks stay on this device as a draft)\nCancel = stay and save"))return;}
+    S._ck={view:"home",q:S._ck.q};window.scrollTo(0,0);renderPage();return;}
+  if(a==="report"){S._ck={view:"report",sid:el.getAttribute("data-sid"),q:S._ck.q};S._ckMsg="";window.scrollTo(0,0);renderPage();return;}
+  if(a==="finish"){var r=ckRec(el.getAttribute("data-sid"));if(!r)return;var st=ckSessionStats(r.id),ex=ckExpected(),left=Object.keys(ex).filter(function(l){return Object.keys(ex[l].boxes).length&&!ckRec(r.id+"~"+l);}).length;
+    if(!confirm("Finish \""+r.data.name+"\"?\n\n"+st.shelves+" shelves checked"+(left?", "+left+" not checked":"")+"\n"+st.miss+" missing, "+st.extra+" found on the wrong shelf.\n\nThe report stays available."))return;
+    var c=JSON.parse(JSON.stringify(r));c.data.status="closed";c.data.closedAt=Date.now();c.data.closedBy=ckUser();c.at=Date.now();ckSaveRec(c);S._ck={view:"report",sid:r.id};renderPage();return;}
+  if(a==="del"){if(!canAdmin())return;var r2=ckRec(el.getAttribute("data-sid"));if(!r2||!confirm("Delete the check \""+r2.data.name+"\" and its report? This cannot be undone."))return;
+    S.checks=S.checks.filter(function(c){return c.id!==r2.id&&c.session!==r2.id;});save();if(syncStatus())flushOutbox();renderPage();return;}
+  if(a==="xls"){ckExportReport(el.getAttribute("data-sid"));return;}
+  if(a==="find"){ckGoMove(el.getAttribute("data-box"),"");return;}
+  if(a==="mv"){ckGoMove(el.getAttribute("data-box"),el.getAttribute("data-to"));return;}
+  if(!L)return;var b=el.getAttribute("data-box");
+  if(a==="ok"||a==="miss"){var x=L.d.boxes[b];if(!x)return;x.s=(x.s===a?"":a);ckRedrawBox(b);ckRefreshShelfBits();if(a==="miss"&&x.s==="miss"){var inp=[].slice.call(document.querySelectorAll("[data-cknote]")).filter(function(e){return e.getAttribute("data-cknote")===b;})[0];if(inp&&!x.n)inp.focus();}return;}
+  if(a==="exp"){L.open[b]=!L.open[b];ckRedrawBox(b);return;}
+  if(a==="addx"){var xb=(document.getElementById("ck-xb").value||"").trim(),xn=(document.getElementById("ck-xn").value||"").trim();if(!xb){document.getElementById("ck-xb").focus();return;}
+    if(L.d.boxes[xb]){alert("Box "+xb+" is already on this shelf's list \u2013 just tap \u2713 on it.");return;}
+    if(L.d.extra.some(function(e){return String(e.b).trim()===xb;})){alert("Box "+xb+" is already added.");return;}
+    L.d.extra.push({b:xb,n:xn});document.getElementById("ck-extra").innerHTML=ckExtraHtml(L.d);document.getElementById("ck-xb").value="";document.getElementById("ck-xn").value="";ckRefreshShelfBits();return;}
+  if(a==="rmx"){L.d.extra.splice(+el.getAttribute("data-i"),1);document.getElementById("ck-extra").innerHTML=ckExtraHtml(L.d);ckRefreshShelfBits();return;}
+  if(a==="allok"){var ks=Object.keys(L.d.boxes).filter(function(k){return !L.d.boxes[k].s;});if(!ks.length){alert("All boxes are already marked.");return;}
+    if(!confirm("Mark the "+ks.length+" unmarked box(es) as \u2713 there?"))return;
+    ks.forEach(function(k){L.d.boxes[k].s="ok";ckRedrawBox(k);});ckRefreshShelfBits();return;}
+  if(a==="saveshelf"){if(!canEdit())return;var s=ckShelfStats(L.d);
+    if(s.un&&!confirm(s.un+" box(es) are not marked \u2713 or \u2717.\n\nSave anyway? They will show as \"not marked\" in the report."))return;
+    var d=JSON.parse(JSON.stringify(L.d));var sid=S._ck.sid;
+    ckSaveRec({id:L.key,session:sid,shelf:d.shelf,by:ckUser(),at:Date.now(),data:d});ckDraftPut(L.key,null);
+    S._ckMsg="Saved "+d.shelf+": "+s.ok+" \u2713"+(s.miss?", "+s.miss+" missing":"")+(s.extra?", "+s.extra+" extra":"");
+    S._ck={view:"home",q:S._ck.q};window.scrollTo(0,0);renderPage();return;}
+});
+document.addEventListener("input",function(ev){if(S.tab!=="check")return;var t=ev.target,L=S._ck&&S._ck.cur;
+  if(t.id==="ck-q"){S._ck.q=t.value;var p=t.selectionStart;renderPage();var i=document.getElementById("ck-q");if(i){i.focus();try{i.setSelectionRange(p,p);}catch(e){}}return;}
+  if(!L)return;var b=t.getAttribute&&t.getAttribute("data-cknote");
+  if(b!=null&&L.d.boxes[b]){L.d.boxes[b].n=t.value;ckRefreshShelfBits();return;}
+  if(t.id==="ck-shnote"){L.d.note=t.value;ckRefreshShelfBits();}
+});
+
 // ── SEARCH: "SU" = anywhere in a word · "SU " (space after) = SU as a whole word ──
 function srchQ(){return String(S.search||"").trim().replace(/\s+/g," ").toLowerCase();}
 function srchWhole(){return /\s$/.test(String(S.search||""))&&!!srchQ();}
@@ -4019,10 +4276,10 @@ document.addEventListener("paste",function(ev){
 });
 
 // ── TABS ──────────────────────────────────────────────────────────────────────
-var TAB_TITLES={inventory:"Inventory",rma:"Faulty Items",bulk:"Shipment Import",log:"Transaction Log",reports:"Reports",map:"Location Map",users:"Users"};
+var TAB_TITLES={inventory:"Inventory",check:"Shelf Check",rma:"Faulty Items",bulk:"Shipment Import",log:"Transaction Log",reports:"Reports",map:"Location Map",users:"Users"};
 function setTab(tab){
   S.tab=tab;
-  ["inventory","log","reports","rma","map","bulk","users"].forEach(function(t){
+  ["inventory","check","log","reports","rma","map","bulk","users"].forEach(function(t){
     var el=document.getElementById("ntab-"+t);
     if(el) el.classList.toggle("on",t===tab);
   });
@@ -4043,6 +4300,7 @@ function closeSidebar(){var sb=document.getElementById("sidebar");if(sb)sb.class
 
 var PAGE_META={
   inventory:{crumb:"Inventory",title:"Inventory",sub:"Browse, draw and receive parts across the fleet"},
+  check:{crumb:"Inventory / Shelf check",title:"Shelf Check",sub:"Walk the store shelf by shelf and confirm every box is where the app says"},
   rma:{crumb:"Inventory / Faulty",title:"Faulty Items",sub:"Track items sent for repair and returns"},
   bulk:{crumb:"Logistics / Import",title:"Shipment Import",sub:"Bulk-add incoming parts from a shipment"},
   log:{crumb:"Logistics / Log",title:"Transaction Log",sub:"Every draw and receive, with who and when"},
@@ -4068,6 +4326,7 @@ function renderPage(){
   if(oldSrch) srchPos=oldSrch.selectionStart||srchVal.length;
   var h="";
   if(S.tab==="inventory") h=renderInventory();
+  else if(S.tab==="check") h=renderCheck();
   else if(S.tab==="log") h=renderLog();
   else if(S.tab==="reports") h=renderReports();
   else if(S.tab==="rma") h=renderRMA();
@@ -4517,9 +4776,9 @@ function checkDeepLink() {
   setTimeout(function(){ if(banner.parentNode) banner.parentNode.removeChild(banner); }, 5000);
 }
 
-console.log("%c OSPREY IMS v-SHIP1-CLEANUP-SRCH (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
-console.log("%c\u2705 BUILD SHIP1-CLEANUP-SRCH LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
-(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-SRCH";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
+console.log("%c OSPREY IMS v-SHIP1-CLEANUP-SHELFCHK (per-serial meta + invoice filter) ", "background:#1F4E79;color:#fff;padding:4px");
+console.log("%c\u2705 BUILD SHIP1-CLEANUP-SHELFCHK LOADED - if you see this, you have the newest file","background:#0a0;color:#fff;font-size:16px;padding:8px");
+(function(){try{var t=document.querySelector(".topbar-title")||document.querySelector(".topbar");if(t){var b=document.createElement("span");b.textContent=" \u2022 SHIP1-CLEANUP-SHELFCHK";b.style.cssText="color:#0f0;font-size:11px;margin-left:8px;font-weight:700";t.appendChild(b);}}catch(e){}})();
 
 </script>
 </body>
