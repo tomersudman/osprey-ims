@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qJl1p8uPsnDX6O7VuF+ct8BIsWssf9TW+RHVRy+1TU0='; style-src 'unsafe-inline'; frame-src https://osprey-wingman-view-1040322274015.asia-southeast3.run.app; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSPREY Wingman · Inventory</title>
+<style>body{margin:0;background:#0b111c;color:#ecf5ff;font:16px system-ui}iframe{position:fixed;inset:0;height:100%;width:100%;border:0}main{margin:20vh auto;max-width:26rem;padding:2rem}strong{letter-spacing:.2em;color:#7bddce}button{border:0;border-radius:8px;color:#102035;background:#7bddce;font:inherit;padding:.6rem 1.2rem;cursor:pointer}</style>
+</head><body><main role="status"><strong>OSPREY WINGMAN</strong><h1>Inventory</h1>
+<p>Connecting to Wingman…</p><button hidden>Retry</button><noscript>Enable JavaScript to sign in.</noscript></main>
+<iframe hidden title="Wingman Inventory" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-modals allow-popups"></iframe>
+<script>'use strict';
+if(window.self===window.top && location.origin==='https://tomersudman.github.io' &&
+ /^\/osprey-ims(?:\/(?:wingman-preview\/)?(?:index\.html)?)?$/.test(location.pathname)){
+ const service='https://osprey-wingman-view-1040322274015.asia-southeast3.run.app';
+ const frame=document.querySelector('iframe'),statusBox=document.querySelector('main');
+ const args=entryRoute(location.search.length<=4096?location.search:'');
+ args.set('view','inventory');
+ const target=service+'/'+(args.size?'?'+args.toString():'');
+ const timer=setTimeout(()=>{
+   document.querySelector('p').textContent='Wingman did not respond. Check your connection or try again later.';
+   const button=document.querySelector('button');button.hidden=false;
+   button.onclick=()=>location.reload();
+ },30000);
+ window.addEventListener('message',event=>{
+   if(event.origin!==service||event.source!==frame.contentWindow||event.data!=='wm-ready-1')return;
+   clearTimeout(timer);statusBox.hidden=true;frame.hidden=false;
+ });
+ frame.src=target;
+}else document.querySelector('p').textContent='Open Wingman from its original site.';
+function wmKnownPath(url){
+  if(url.origin!=='https://tomersudman.github.io')return '';
+  const match=/^\/(osprey-ims|UAS_Maintenance_Manager)(?:\/(?:index\.html)?)?$/.exec(url.pathname);
+  return match?match[1]:'';
+}
+function entryRoute(search){
+  const q=new URLSearchParams(search),out=new URLSearchParams();
+  const single=k=>q.getAll(k).length===1?q.get(k):'';
+  if(wmKnownPath(location)==='osprey-ims'||single('view')==='inventory')out.set('view','inventory');
+  const id=single('item'),sn=single('sn');
+  if(!/^[a-zA-Z0-9_.:-]{1,128}$/.test(id)||id!==id.trim())return out;
+  if(q.has('sn')&&(!/^[a-zA-Z0-9_.:/()+# -]{1,128}$/.test(sn)||sn!==sn.trim()))return out;
+  out.set('item',id);
+  if(sn)out.set('sn',sn);
+  return out;
+}
+</script></body></html>
